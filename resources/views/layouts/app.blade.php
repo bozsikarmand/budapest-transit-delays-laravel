@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0f766e">
+    <title>@yield('title', 'Késésfigyelő')</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/app-icon-32.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/kfg.css">
+    @stack('head')
+</head>
+<body @yield('body-attrs')>
+<div class="kfg-layout">
+    <nav class="kfg-nav" aria-label="Főmenü">
+        <a class="kfg-nav-brand" href="{{ route('home') }}">
+            <img src="/icons/app-icon-32.png" alt="" width="28" height="28">
+            Késésfigyelő
+        </a>
+        <ul>
+            @php $current = Route::currentRouteName(); @endphp
+            <li><a class="kfg-nav-link {{ $current === 'home' ? 'active' : '' }}" href="{{ route('home') }}"><span class="icon">📊</span> Áttekintő</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'vonal' ? 'active' : '' }}" href="{{ route('vonal') }}"><span class="icon">🚌</span> Vonal részletesen</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'terkep' ? 'active' : '' }}" href="{{ route('terkep') }}"><span class="icon">🗺️</span> Térkép</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'osszehasonlitas' ? 'active' : '' }}" href="{{ route('osszehasonlitas') }}"><span class="icon">⚖️</span> Összehasonlítás</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'naptar' ? 'active' : '' }}" href="{{ route('naptar') }}"><span class="icon">📅</span> Naptár</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'elemzes' ? 'active' : '' }}" href="{{ route('elemzes') }}"><span class="icon">📈</span> Elemzés</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'adatminoseg' ? 'active' : '' }}" href="{{ route('adatminoseg') }}"><span class="icon">💓</span> Adatminőség</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'haromnap' ? 'active' : '' }}" href="{{ route('haromnap') }}"><span class="icon">🗓️</span> 3 nap egyben</a></li>
+            <li><a class="kfg-nav-link {{ $current === 'funkciok' ? 'active' : '' }}" href="{{ route('funkciok') }}"><span class="icon">📋</span> Funkciók</a></li>
+        </ul>
+        <div class="kfg-nav-footer">
+            <a href="https://ntfy.sh/kesesfigyelo" target="_blank" rel="noopener"><span class="icon">🔔</span> Push-értesítés bekapcsolása</a>
+            <button id="kfg-theme-toggle" type="button"><span class="icon">◐</span> <span class="label">Sötét téma</span></button>
+        </div>
+    </nav>
+
+    <main class="kfg-main">
+        @yield('content')
+    </main>
+</div>
+
+{{-- AI-asszisztens (az APEX kfg-asszisztens portja) --}}
+<button class="kfg-ai-fab" aria-label="AI asszisztens" title="AI asszisztens - kérdezz a késésekről!" type="button">🤖</button>
+<div class="kfg-ai-dialog" id="kfg-ai-dialog" role="dialog" aria-label="Késésfigyelő AI asszisztens">
+    <div class="kfg-ai-header">
+        <span>Késésfigyelő AI asszisztens</span>
+        <button id="kfg-ai-close" type="button" aria-label="Bezárás">✕</button>
+    </div>
+    <div class="kfg-ai-messages" id="kfg-ai-messages"></div>
+    <button class="kfg-ai-quick" type="button">Melyik vonal a legpontosabb ma?</button>
+    <form class="kfg-ai-form" id="kfg-ai-form">
+        <input id="kfg-ai-input" type="text" placeholder="Kérdezz a késésekről…" autocomplete="off" maxlength="1000">
+        <button type="submit">Küldés</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="/js/kfg-theme.js"></script>
+<script src="/js/kfg-app.js"></script>
+@stack('scripts')
+</body>
+</html>

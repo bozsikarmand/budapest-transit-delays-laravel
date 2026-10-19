@@ -1,0 +1,53 @@
+@extends('layouts.app')
+
+@section('title', 'Késésfigyelő – Funkciók és készültség')
+
+@section('content')
+<h1 style="margin-top:0">Funkciók és készültség</h1>
+
+<div class="kfg-region">
+    <div class="kfg-region-body">
+        <p style="margin:0">Ez az oldal összegzi, <strong>mit tud a rendszer</strong>: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md fájllal együtt értendő – ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.</p>
+    </div>
+</div>
+
+<x-table
+    title="Alapfunkciók"
+    :headers="['Funkció', 'Státusz', 'Megjegyzés']"
+    :rows="[
+        ['GTFS-RT gyűjtő (TripUpdates, VehiclePositions, Alerts)', '✓ kész', 'percenként, öngyógyító watchdog-gal'],
+        ['GTFS zip napi frissítés', '✓ kész', 'statikus menetrend, 03:40-kor'],
+        ['Adatminőség-nézet', '✓ kész', 'óránkénti sikeresség, lyukak, folyamatosság-bizonyíték'],
+        ['Megbízhatósági mutatók', '✓ kész', 'medián + P90 + >5 perc arány + pontszám'],
+        ['Elemzések', '✓ kész', 'Top3/Bottom3, órai alakulás, megállóhalmozódás, headway-CV, hiányzó járatok'],
+        ['Saját kérdés (FUTÁR-becslés pontossága)', '✓ kész', 'becsült vs. tényleges indulás párosítva'],
+        ['Laikusbarát felület', '✓ kész', 'minden grafikonhoz egy mondat, mit mutat'],
+        ['3 nap megszakítás nélküli futás', '✓ kész', 'az Adatminőség oldalon ezredmp-pontosan bizonyítva'],
+        ['Újrafuttathatóság', '✓ kész', 'nyers/feldolgozott szétválasztás, tesztek a kulcslogikára'],
+    ]"
+    caption="Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, MODSZERTAN) és az Adatminőség oldalon megnézhető a bizonyíték."
+/>
+
+<x-table
+    title="Extrák és bővítések készültséggel"
+    :headers="['Extra', 'Készültség', 'Megjegyzés']"
+    :rows="[
+        ['Élő térkép (járművek + megállókésés)', '✓ kész (100%)', 'Leaflet, elmúlt 3 perc'],
+        ['AI-asszisztens', '✓ kész (100%)', 'Groq (openai/gpt-oss-120b), 4 adateszközzel'],
+        ['Vonal-összehasonlító oldal', '✓ kész (100%)', 'A vs B: grafikon + mutatók + headway'],
+        ['Napi automatikus összefoglaló', '✓ kész (100%)', 'reggeli digest + push'],
+        ['Világos/sötét téma', '✓ kész (100%)', 'localStorage-alapú, felvillanás nélkül'],
+        ['Riasztások push-sal', '✓ kész (100%)', 'ntfy.sh, +20 pontos eltérésnél'],
+        ['Folyamatossági bizonyíték', '✓ kész (100%)', 'ezredmásodperc-pontos számláló'],
+        ['Külső API-k egészségügyi kijelzője', '✓ kész (100%)', 'Groq, ntfy, open-meteo, 15 percenként'],
+        ['Időjárás/zavar-korreláció', '✓ kész (100%)', 'open-meteo + BKK Alerts összevetés'],
+        ['Pontszám-előrejelzés', '✓ kész (100%)', 'következő óra, előzmény-napok láthatóan'],
+        ['PWA (telepíthető)', '✓ kész (100%)', 'manifest + ikonok'],
+        ['Naptár-nézet', '✓ kész (100%)', 'vonal × nap mátrix, színkódolva'],
+        ['CSV-export', '✓ kész (100%)', 'minden táblázathoz'],
+        ['Natív Web Push (VAPID)', '○ tervben (0%)', 'helyettesítő: ntfy.sh'],
+        ['E-mail-értesítés', '○ tervben (0%)', 'helyettesítő: ntfy.sh'],
+    ]"
+    caption="A készültség a repó FEJLESZTÉSI-IRÁNYOK.md állapotát tükrözi: ami „tervben", az nem hiányzik a működéshez (helyettesítő megoldás van), hanem a továbbfejlesztés lehetősége."
+/>
+@endsection

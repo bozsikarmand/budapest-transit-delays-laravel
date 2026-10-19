@@ -1,0 +1,60 @@
+@extends('layouts.app')
+
+@section('title', 'Késésfigyelő – Hol késnek a járatok?')
+
+@push('head')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
+@section('content')
+<div class="kfg-region">
+    <h2>Hol késnek a járatok? – térkép</h2>
+    <div class="kfg-region-body">
+        <p class="kfg-caption-header">A térkép két dolgot mutat egyszerre: a <strong>járművek élő helyzetét</strong> az elmúlt 3 percben (pontok) és azt, hogy <strong>melyik megállóban mennyit késnek</strong> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.</p>
+        <div id="kfg-map"></div>
+        <p class="kfg-small kfg-muted" style="margin:10px 0 0">
+            🟢 ≤2 perc &nbsp; 🟡 2–5 perc &nbsp; 🔴 &gt;5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)
+        </p>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+    var map = L.map('kfg-map').setView([47.49, 19.05], 12);
+
+    function tileUrl() {
+        return document.documentElement.getAttribute('data-theme') === 'dark'
+            ? 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
+            : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    }
+    var tiles = L.tileLayer(tileUrl(), { attribution: '© OpenStreetMap contributors © CARTO', maxZoom: 19 }).addTo(map);
+
+    // sotet/vilagos tema kovetese (a kfg-theme.js kapcsolojara)
+    var origToggle = window.kfgToggleTheme;
+    window.kfgToggleTheme = function () {
+        origToggle();
+        tiles.setUrl(tileUrl());
+    };
+
+    // Megallok mai atlagos kesessel (szinkodolt kor)
+    var stops = @json($stops);
+    stops.forEach(function (s) {
+        var color = s.keses_perc <= 2 ? '#16a34a' : (s.keses_perc <= 5 ? '#d97706' : '#dc2626');
+        L.circleMarker([s.lat, s.lon], {
+            radius: 6, color: color, fillColor: color, fillOpacity: 0.55, weight: 1.5
+        }).addTo(map).bindTooltip(s.tooltip);
+    });
+
+    // Elo jarmuvek (elmult 3 perc)
+    var vehicles = @json($vehicles);
+    vehicles.forEach(function (v) {
+        L.circleMarker([v.lat, v.lon], {
+            radius: 5, color: '#0f766e', fillColor: '#14b8a6', fillOpacity: 0.9, weight: 1
+        }).addTo(map).bindTooltip(v.tooltip || 'jármű');
+    });
+})();
+</script>
+@endpush

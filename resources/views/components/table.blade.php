@@ -1,0 +1,38 @@
+{{--
+  Tablazat. Parameterek:
+    $title, $headers (tomb), $rows (tombok tombje), $caption (opc.),
+    $export (opc. CSV export route-parameter), $numericCols (opc. indexek)
+--}}
+<div class="kfg-region">
+    <h2>{{ $title }}</h2>
+    <div class="kfg-region-body">
+        <div class="kfg-table-wrap">
+            <table class="kfg-table">
+                <thead>
+                    <tr>
+                        @foreach($headers as $h)
+                            <th>{{ $h }}</th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($rows as $row)
+                        <tr>
+                            @foreach($row as $i => $cell)
+                                <td class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">{{ $cell ?? '–' }}</td>
+                            @endforeach
+                        </tr>
+                    @empty
+                        <tr><td colspan="{{ count($headers) }}" class="kfg-muted">Még nincs adat – a gyűjtő indulása után itt jelennek meg az eredmények.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if(!empty($export))
+            <a class="kfg-export" href="{{ route('export', ['report' => $export]) }}">⬇ CSV-export</a>
+        @endif
+    </div>
+    @if(!empty($caption))
+        <p class="kfg-caption">{{ $caption }}</p>
+    @endif
+</div>
