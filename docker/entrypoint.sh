@@ -1,0 +1,13 @@
+#!/bin/sh
+# Kontener-belepo: .env + APP_KEY + SQLite + migracio, majd web + utemezo.
+set -e
+cd /app
+
+[ -f .env ] || cp .env.example .env
+grep -q '^APP_KEY=.\+$' .env || php artisan key:generate --force
+
+touch database/database.sqlite
+php artisan migrate --force --seed
+
+php artisan serve --host=0.0.0.0 --port=8000 &
+exec php artisan schedule:work

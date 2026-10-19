@@ -1,0 +1,124 @@
+# Késésfigyelő (Laravel)
+
+**A rendszer percenként gyűjti a budapesti közösségi közlekedés (BKK) valós
+idejű adatait, és megmutatja: melyik vonalon, mikor és hol romlik el a
+menetrend – és mennyi plusz várakozást jelent ez az utasnak.**
+
+Ez a **Laravel-portja** a [kesesfigyelo-apex](https://github.com/bozsikarmand/kesesfigyelo-apex)
+(Oracle APEX + PL/SQL) rendszernek: ugyanaz a gyűjtő-logika, ugyanazok a mutatók
+és ugyanazok a képernyők, hordozható PHP-stacken. A módszertan és a port során
+hozott javítások: **MODSZERTAN.md**.
+
+## Hogyan működik (architektúra)
+
+```
+ BKK GTFS-RT          Laravel (PHP 8.3+, Artisan utemezo)
+ feedek               +---------------------------------------------------+
+ (TripUpdates, -----> | kfg:fetch-rt (perc)   -> kfg_rt_raw (NYERS)       |
+  VehiclePos,         | kfg:parse (perc)      -> kfg_rt_* (feldolgozott)  |
+  Alerts)             | kfg:fetch-static (nap)-> kfg_st_* (statikus GTFS) |
+                      | kfg:build-metrics(ora)-> kfg_agg_* (mutatok)      |
+ BKK GTFS zip ------> | kfg:probe-apis (15p)  -> kfg_api_status           |
+                      | kfg:digest (naponta)  -> kfg_daily_digest + ntfy  |
+                      |                                                   |
+                      | Web (Blade + Chart.js + Leaflet):                 |
+                      | attekinto - vonal - terkep - elemzes -            |
+                      | osszehasonlitas - naptar - adatminoseg -          |
+                      | 3 nap egyben - funkciok + AI-asszisztens (Groq)   |
+                      +---------------------------------------------------+
+                       Adatbazis: SQLite (alapert.) vagy PostgreSQL
+```
+
+A legfontosabb döntések:
+
+- **Nyers és feldolgozott adat szigorúan külön** (`kfg_rt_raw` vs `kfg_rt_*`):
+  ha a feldolgozás hibázik, a nyers adatból minden újraépíthető.
+- **Deduplikáció** feed-szinten (feed_timestamp-előellenőrzés + részleges
+  unique index) és parse-szinten (unique kulcsok + `insertOrIgnore`) –
+  ugyanazt az adatot kétszer betölteni nem lehet (tesztelve).
+- **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
+  hívás naplózva, a lyukak kimutathatók. A 3 percenkénti őrfeladat
+  (`kfg:watchdog`) magától újraindítja a gyűjtést, ha kell.
+- **Retenció**: nyers payload 3 óra, STU 4 óra, TU/VP 48 óra; az aggregátumok
+  véglegesen megmaradnak.
+- **A titok sosem kerül a kódba/naplóba**: az API-kulcsok a `kfg_config`
+  táblában `is_secret=1` jelöléssel; a biztonságos nézet maszkolja őket.
+
+## Gyorsindítás (egy parancs helyben)
+
+Követelmény: PHP 8.3+ (ctype, curl, mbstring, sqlite3, zip) és Composer.
+
+```bash
+git clone <repo> && cd kesesfigyelo-laravel
+./scripts/setup.sh          # composer install + .env + key + migrate + seed
+# szerkeszd a .env-t: BKK_API_KEY=...  (https://opendata.bkk.hu)
+php artisan kfg:fetch-static   # statikus menetrend (egyszer, ~1-2 perc)
+./scripts/start.sh           # webszerver (:8000) + utemezo (schedule:work)
+```
+
+A `start.sh` két folyamatot indít (Ctrl-C mindkettőt leállítja): a weboldal a
+http://localhost:8000 címen érhető el, a gyűjtő percenként fut.
+
+Konténerben (PHP nélkül is):
+
+```bash
+docker compose up --build    # app (:8000) + scheduler + worker egyben
+```
+
+## Amit az app tud (9 oldal + AI)
+
+1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb
+   vonal, folyamatos rögzítés ezredmásodperc-pontosan), riasztások, hálózati
+   pontszám, napi alakulás, vonalankénti összesítés, reggeli összefoglaló.
+2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás,
+   headway-CV, többnapos nézet (ma vs tegnap).
+3. **Térkép** – élő járművek (utolsó 3 perc) + megállónkénti késésréteg.
+4. **Elemzés** – Top3/Bottom3, teljes rangsor, hiányzó járatok, FUTÁR-becslés
+   pontossága (saját kérdés), eső vs késés, zavarok vs késés, előrejelzés.
+5. **Összehasonlítás** – két tetszőleges vonal egymás mellett.
+6. **Naptár** – vonalankénti napi pontszám, színkódolva.
+7. **Adatminőség** – a folyamatossági bizonyíték, óránkénti sikeresség, lyukak,
+   külső API-k állapotkijelzője.
+8. **3 nap egyben** – minden riport a teljes gyűjtési időszakra,
+   megfigyelésszámokkal.
+9. **Funkciók** – az alapfunkciók és extrák készültsége egy helyen.
+
+Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások ntfy push-szal**,
+**PWA** (telepíthető), **világos/sötét téma**, **CSV-export** minden táblázathoz.
+
+## Választott vonalak (12+1)
+
+| short | típus | megjegyzés |
+|---|---|---|
+| 1, 2, 47 | villamos | több szakaszon, eltérő forgalommal |
+| 4, 6 | villamos (betét) | a közös pálya betétjáratai |
+| 4-6 | villamos | a közös pályás sűrű vonal (csúcsidőben 2–3 percenként): a követési-idő vizsgálathoz |
+| 7, 8E, 105 | busz | 7: legforgalmasabb; 8E: csúcsidőben sűrű; 105: helyi gyűjtő |
+| 70, 72, 79 | trolibusz | harmadik jellegű mód, kisebb forgalommal |
+
+## Tesztek
+
+```bash
+php artisan test    # 50 teszt: protobuf-dekodolas, keses-szamitas,
+                    # duplikatum-szures, aggregacio, oldalak, CSV, AI-fallback
+```
+
+## Környezeti változók
+
+Lásd `.env.example`. Kötelező a gyűjtőhöz: `BKK_API_KEY`. Opcionális:
+`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (push). Az app minden kulcs
+nélkül is elindul – csak a gyűjtő/AI/push funkció marad ki.
+
+## Dokumentáció
+
+- `MODSZERTAN.md` – a mutatók definíciója, a döntések, az ismert korlátok,
+  és a port során javított pontok (APEX-verzió gyengeségei).
+- `docs/adatbazis-sema.md` – a séma dokumentációja (táblázat).
+- `docs/TELEPITES.md` – telepítés nulláról (helyi + konténer + PostgreSQL).
+- `docs/TERV-egyoldalas.md` – egyoldalas projektterv.
+- `docs/FEJLESZTESI-IRANYOK.md` – ami szándékosan kimaradt, és hogyan tovább.
+
+---
+
+*Adatforrás: BKK OpenData (CC BY 4.0) · Az APEX-eredeti:
+[kesesfigyelo-apex](https://github.com/bozsikarmand/kesesfigyelo-apex)*

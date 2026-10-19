@@ -1,0 +1,10 @@
+vendor/
+node_modules/
+.git/
+storage/logs/*.log
+.env
+.phpunit.result.cache
+tests/
+samples/
+docs/
+media/
