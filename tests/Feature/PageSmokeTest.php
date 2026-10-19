@@ -71,6 +71,28 @@ class PageSmokeTest extends TestCase
         $this->assertStringContainsString('Groq', $response->json('reply'));
     }
 
+    public function test_ai_chat_with_groq_happy_path(): void
+    {
+        app(\App\Services\Kfg\ConfigService::class)->set('GROQ_API_KEY', 'teszt-groq-kulcs-1234567890', true);
+        \Illuminate\Support\Facades\Http::fake([
+            'api.groq.com/*' => \Illuminate\Support\Facades\Http::response([
+                'choices' => [['message' => ['content' => 'A 4-6 a legpontosabb ma (1,2 perc medián).']]],
+            ], 200),
+        ]);
+
+        $response = $this->postJson('/api/ai/chat', ['message' => 'Melyik vonal a legpontosabb ma?']);
+        $response->assertStatus(200);
+        $this->assertStringContainsString('4-6', $response->json('reply'));
+
+        // a rendszerpromptba bekerültek az eszköz-adatok (augmentSystemPrompt minta)
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+            $body = json_decode($request->body(), true);
+
+            return str_contains($body['messages'][0]['content'], 'keses_adatok')
+                && $body['model'] === 'openai/gpt-oss-120b';
+        });
+    }
+
     public function test_uptime_service_with_gap(): void
     {
         DB::table('kfg_rt_raw')->delete();

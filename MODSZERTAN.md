@@ -159,6 +159,10 @@ egyeztetés). Eredmény: `kfg_agg_forecast`.
 - A statikus GTFS betöltése (~5M stop_times-sor) percekig tarthat – ezért fut
   éjjel 3:40-kor, szűrten (csak a választott vonalak járatainak sorai).
 - Minden tárolt idő UTC; a megjelenítés Europe/Budapest.
+- **Éjfél utáni járatok**: a GTFS 24 óra feletti idői (pl. „25:30" = másnap
+  01:30) a hiányzó-járat elemzésben a 24+ órába kerülnek (az eredeti
+  APEX-verzió viselkedése); a napok közti pontos szétválasztásuk ismert
+  korlát.
 
 ## 6. Amit a port során javítottam (az APEX-verzió ismert gyengéi)
 

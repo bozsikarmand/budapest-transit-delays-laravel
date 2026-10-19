@@ -415,10 +415,9 @@ class MetricsBuilder
             if ($t->departure_secs === null) {
                 continue;
             }
+            // Az eredeti viselkedes hiven: a >24h GTFS-idok (ejszakai jaratok,
+            // pl. "25:30") a 24+ orakba kerulnek - ismert korlat, lasd MODSZERTAN.md
             $ora = intdiv($t->departure_secs, 3600);
-            if ($ora > 47) {
-                continue; // >24h GTFS-idok ejszakai jaratok - a masodik napra tartoznak
-            }
             $planned[$t->route_id][$ora] = ($planned[$t->route_id][$ora] ?? 0) + 1;
         }
 
