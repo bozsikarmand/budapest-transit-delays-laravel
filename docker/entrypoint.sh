@@ -4,7 +4,7 @@ set -e
 cd /app
 
 [ -f .env ] || cp .env.example .env
-grep -q '^APP_KEY=.\+$' .env || php artisan key:generate --force
+grep -qE '^APP_KEY=base64:.+' .env || php artisan key:generate --force
 
 touch database/database.sqlite
 php artisan migrate --force --seed
