@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# A statikus GTFS-betolto a teljes zipet (70 MB+) dolgozza fel memoriaban -
+# az alap 128 MB CLI limit eleg hozza (OOM az elso eles proban). 1 GB/PHP-folyamat.
+RUN echo 'memory_limit = 1G' > /usr/local/etc/php/conf.d/kfg-memory.ini
+
 WORKDIR /app
 COPY . .
 
