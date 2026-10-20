@@ -44,7 +44,7 @@ services:
       DB_USERNAME: ${PG_USERNAME:-kfg}
       DB_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD kotelezo a .env-ben}
     volumes:
-      - ./.env:/app/.env   # APP_KEY + titkok a hoston; az entrypoint irhatja
+      - ./.env:/app/.env:Z   # APP_KEY + titkok a hoston; az entrypoint irhatja (:Z = SELinux-relabel, dockeren artatlan)
     restart: unless-stopped
 
 volumes:
