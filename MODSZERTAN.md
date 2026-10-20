@@ -140,8 +140,28 @@ egyeztetés). Eredmény: `kfg_agg_forecast`.
   Megszakításnak a TRIP_UPDATES és VEHICLE_POSITIONS feedek sikeres (HTTP 200)
   lekérdezései közti 5 percnél hosszabb szünet minősül.
 
-## 5. Az ismert korlátaim (őszintén)
+## 5.1 Előrejelzések és ok-elemzés (a bővítések módszertana)
 
+Az 1.0-s kiadás óta készült bővítések (mind visszamérhető, mindegyik mögött
+megfigyelésszám áll):
+
+- **Headway-előrejelzés** (`kfg_pred_headway`): az utolsó 2 óra 15 perces
+  követési szabálytalanságát (CV) legkisebb négyzetekkel illesztett egyenesbe
+  fogjuk, és a trendet extrapoláljuk a következő két 15 perces ablakra.
+  Minimum 3 ablak kell; a várható plusz várakozás a szokásos
+  (H/2)·CV² képlettel adódik. Korlát: rövid trend, külső zavarokat
+  (baleset, lezárás) nem lát előre.
+- **Megállószintű előrejelzés** (`kfg_pred_stop`): az utolsó két óra
+  megállónkénti késésének obs-súlyozott átlaga adja a pontbecslést; az
+  intervallum félértéke a FUTÁR-becslés aznapi medián abszolút hibája
+  (minimum 30 mp). Korlát: napokon belüli trend, nem időjárásfüggő.
+- **Zavarok ok-elemzése** (`kfg_alert_impact`): egy kiválasztott vonalainkat
+  érintő BKK zavar órájában mért >5 perc arányt vetjük össze ugyanazon óra
+  korábbi napokbeli átlagával. Pozitív eltérés = a zavar valószínűleg okozta
+  a romlást; null eltérés nem bizonyít ok-okozatot (a zavar lehet a késés
+  következménye is).
+
+## 5. Az ismert korlátaim (őszintén)
 - **Menetrendi horgony két forrásból**: a késés forrása soronként
   `realcity_ext` vagy `static_gtfs`; amíg a statikus betöltés folyamatban van,
   egyes vonalaknál (pl. 4-6) a medián átmenetileg NULL lehet megfigyelésszám
@@ -185,3 +205,6 @@ Ezek tudatos eltérések az Oracle-verziótól – a mutatók definíciója azon
    a gyűjtés első napjára volt szabva); minden óra látszik.
 6. **PWA + ntfy + tema ugyanúgy**, de a belépés sosem kell: az app nyilvános
    és csak-olvas.
+7. **In-app Web Push**: az APEX-verzió tervezett VAPID-megoldása itt készült
+   el külső függőség nélkül (RFC 8030 VAPID + RFC 8291 aesgcm, kézi
+   implementáció, tesztelve visszafejtéssel) – lásd WebPushService.

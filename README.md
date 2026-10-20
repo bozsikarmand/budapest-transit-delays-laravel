@@ -53,11 +53,13 @@ git clone <repo> && cd kesesfigyelo-laravel
 ./scripts/setup.sh          # composer install + .env + key + migrate + seed
 # szerkeszd a .env-t: BKK_API_KEY=...  (https://opendata.bkk.hu)
 php artisan kfg:fetch-static   # statikus menetrend (egyszer, ~1-2 perc)
-./scripts/start.sh           # webszerver (:8000) + utemezo (schedule:work)
+./scripts/start.sh           # webszerver (:8000) + utemezo + queue worker
 ```
 
-A `start.sh` két folyamatot indít (Ctrl-C mindkettőt leállítja): a weboldal a
-http://localhost:8000 címen érhető el, a gyűjtő percenként fut.
+A `start.sh` három folyamatot indít (Ctrl-C mindhármat leállítja): a weboldal a
+http://localhost:8000 címen érhető el, a gyűjtő percenként fut, a worker pedig
+a `kfg` queue-t dolgozza fel (a soros parse alapértelmezett, a `--queue`
+modál használja).
 
 Konténerben (PHP nélkül is):
 
@@ -71,20 +73,26 @@ docker compose up --build    # app (:8000) + scheduler + worker egyben
    vonal, folyamatos rögzítés ezredmásodperc-pontosan), riasztások, hálózati
    pontszám, napi alakulás, vonalankénti összesítés, reggeli összefoglaló.
 2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás,
-   headway-CV, többnapos nézet (ma vs tegnap).
+   headway-CV, többnapos nézet (ma vs tegnap), **követési- és
+   megállónkénti előrejelzés** (CV-trend + FUTÁR-hibából intervallum).
 3. **Térkép** – élő járművek (utolsó 3 perc) + megállónkénti késésréteg.
 4. **Elemzés** – Top3/Bottom3, teljes rangsor, hiányzó járatok, FUTÁR-becslés
-   pontossága (saját kérdés), eső vs késés, zavarok vs késés, előrejelzés.
+   pontossága (saját kérdés), eső vs késés, **zavarok ok-elemzése**
+   (zavaros óra vs. óra-átlag), előrejelzés.
 5. **Összehasonlítás** – két tetszőleges vonal egymás mellett.
-6. **Naptár** – vonalankénti napi pontszám, színkódolva.
+6. **Naptár** – vonalankénti napi pontszám, színkódolva, hálózati átlaggal,
+   hétvége-kiemeléssel.
 7. **Adatminőség** – a folyamatossági bizonyíték, óránkénti sikeresség, lyukak,
    külső API-k állapotkijelzője.
 8. **3 nap egyben** – minden riport a teljes gyűjtési időszakra,
    megfigyelésszámokkal.
 9. **Funkciók** – az alapfunkciók és extrák készültsége egy helyen.
 
-Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások ntfy push-szal**,
-**PWA** (telepíthető), **világos/sötét téma**, **CSV-export** minden táblázathoz.
+Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások push-sal**
+(in-app **Web Push / VAPID** egy kattintással az appból + ntfy fallback +
+opcionális **e-mail** a napi digestből), **PWA** (telepíthető),
+**világos/sötét téma**, **CSV-export** minden táblázathoz,
+**queue-feldolgozás** a parse skálázásához (`kfg:parse --queue`).
 
 ## Választott vonalak (12+1)
 
@@ -99,15 +107,19 @@ Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások ntfy push-szal
 ## Tesztek
 
 ```bash
-php artisan test    # 50 teszt: protobuf-dekodolas, keses-szamitas,
-                    # duplikatum-szures, aggregacio, oldalak, CSV, AI-fallback
+php artisan test    # 74 teszt: protobuf-dekodolas, keses-szamitas,
+                    # duplikatum-szures, aggregacio, oldalak, CSV, AI-fallback,
+                    # Web Push kriptografia (VAPID + RFC 8291 visszafejtes),
+                    # elorejelzesek, zavar-ok-elemzes, digest-e-mail, queue
 ```
 
 ## Környezeti változók
 
 Lásd `.env.example`. Kötelező a gyűjtőhöz: `BKK_API_KEY`. Opcionális:
-`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (push). Az app minden kulcs
-nélkül is elindul – csak a gyűjtő/AI/push funkció marad ki.
+`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (push), `DIGEST_MAIL_TO`
++ `MAIL_*` (digest-e-mail), `VAPID_SUBJECT` (Web Push – a kulcspárt a
+`php artisan kfg:push-keys` generálja a `kfg_config`-ba). Az app minden kulcs
+nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
 
 ## Dokumentáció
 

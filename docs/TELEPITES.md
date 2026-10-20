@@ -37,11 +37,13 @@ php artisan kfg:fetch-static     # ~410 MB zip, a valasztott vonalakra szurve
 ### Indítás
 
 ```bash
-./scripts/start.sh               # webszerver (:8000) + utemezo (schedule:work)
+./scripts/start.sh               # webszerver (:8000) + utemezo + queue worker
 ```
 
 – a gyűjtő percenként fut; az ütemező (`schedule:work`) a Laravel hivatalos
-helyi ütemezője. Szerveren klasszikus cron is jó:
+helyi ütemezője. A `queue:work --queue=kfg` worker a `kfg:parse --queue`
+által a sorba dobott feldolgozást viszi (skálázás 50+ vonalhoz; alapból a
+parse sorban fut, a worker ilyenkor tétlen). Szerveren klasszikus cron is jó:
 
 ```cron
 * * * * * cd /az/app && php artisan schedule:run >> /dev/null 2>&1

@@ -41,13 +41,17 @@
         ['Folyamatossági bizonyíték', '✓ kész (100%)', 'ezredmásodperc-pontos számláló'],
         ['Külső API-k egészségügyi kijelzője', '✓ kész (100%)', 'Groq, ntfy, open-meteo, 15 percenként'],
         ['Időjárás/zavar-korreláció', '✓ kész (100%)', 'open-meteo + BKK Alerts összevetés'],
+        ['Zavarok ok-elemzése', '✓ kész (100%)', 'zavaros óra vs. az óra átlaga, visszamérve'],
+        ['Headway-előrejelzés', '✓ kész (100%)', 'CV-trend-extrapoláció a következő 2×15 percre'],
+        ['Megállószintű előrejelzés', '✓ kész (100%)', 'várható késés + intervallum a FUTÁR-hibából'],
         ['Pontszám-előrejelzés', '✓ kész (100%)', 'következő óra, előzmény-napok láthatóan'],
         ['PWA (telepíthető)', '✓ kész (100%)', 'manifest + ikonok'],
-        ['Naptár-nézet', '✓ kész (100%)', 'vonal × nap mátrix, színkódolva'],
+        ['Naptár-nézet', '✓ kész (100%)', 'vonal × nap mátrix, hálózati átlaggal + hétvége-jelöléssel'],
         ['CSV-export', '✓ kész (100%)', 'minden táblázathoz'],
-        ['Natív Web Push (VAPID)', '○ tervben (0%)', 'helyettesítő: ntfy.sh'],
-        ['E-mail-értesítés', '○ tervben (0%)', 'helyettesítő: ntfy.sh'],
+        ['Natív Web Push (VAPID)', '✓ kész (100%)', 'saját service worker, kfg:push-keys; az ntfy megmaradt másodlagos csatornának'],
+        ['E-mail-értesítés', '✓ kész (100%)', 'a napi digestből, DIGEST_MAIL_TO beállítással'],
+        ['Queue-feldolgozás', '✓ kész (100%)', 'kfg:parse --queue + queue:worker (skálázás 50+ vonalhoz)'],
     ]"
-    caption="A készültség a repó FEJLESZTÉSI-IRÁNYOK.md állapotát tükrözi: ami „tervben", az nem hiányzik a működéshez (helyettesítő megoldás van), hanem a továbbfejlesztés lehetősége."
+    caption="A FEJLESZTÉSI-IRÁNYOK.md lista teljesítve: minden tervben szereplő elem elkészült; az ntfy-s csatorna továbbra is működik tartaléknak."
 />
 @endsection

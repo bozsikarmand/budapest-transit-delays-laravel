@@ -8,6 +8,7 @@ use App\Services\Kfg\UptimeService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
@@ -73,9 +74,9 @@ class PageSmokeTest extends TestCase
 
     public function test_ai_chat_with_groq_happy_path(): void
     {
-        app(\App\Services\Kfg\ConfigService::class)->set('GROQ_API_KEY', 'teszt-groq-kulcs-1234567890', true);
-        \Illuminate\Support\Facades\Http::fake([
-            'api.groq.com/*' => \Illuminate\Support\Facades\Http::response([
+        app(ConfigService::class)->set('GROQ_API_KEY', 'teszt-groq-kulcs-1234567890', true);
+        Http::fake([
+            'api.groq.com/*' => Http::response([
                 'choices' => [['message' => ['content' => 'A 4-6 a legpontosabb ma (1,2 perc medián).']]],
             ], 200),
         ]);
@@ -85,7 +86,7 @@ class PageSmokeTest extends TestCase
         $this->assertStringContainsString('4-6', $response->json('reply'));
 
         // a rendszerpromptba bekerültek az eszköz-adatok (augmentSystemPrompt minta)
-        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+        Http::assertSent(function ($request) {
             $body = json_decode($request->body(), true);
 
             return str_contains($body['messages'][0]['content'], 'keses_adatok')

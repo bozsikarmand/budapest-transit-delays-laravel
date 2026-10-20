@@ -1,29 +1,32 @@
 # Fejlesztési irányok (TODO)
 
-Amit **még nem valósítottam meg**, azt itt gyűjtöttem össze. Ahol
-„helyettesítő" megoldás van, az most is működik; a lista a továbbfejlesztés
-lehetőségeit mutatja. (Az APEX-verzió megfelelő dokumentumának portja.)
+A FEJLESZTÉSI-IRÁNYOK lista **teljesítve** (2026-10-20): az alábbi
+„rövid/közép táv" elemek mind elkészültek, a dokumentum a kész állapot
+emlékeként marad.
 
-## Rövid táv
+## Elkészült
 - [x] **Világos/sötét téma** a diagramokra is (a Chart.js a CSS-változókat
   olvassa; a térkép sötétben halványul).
-- [ ] **Teljes in-app Web Push** (VAPID): saját service worker +
-  kulcsgenerálás + aláírt küldés. Addig az ntfy-s megoldás + egykattintásos
-  link a navigációban működik.
-- [ ] **E-mail-értesítés** a napi digestről (helyettesítő: az ntfy push).
-- [ ] **Naptár-nézet kiteljesítése**, ahogy a többnapos adat gyűlik.
+- [x] **Teljes in-app Web Push** (VAPID): saját service worker (`public/sw.js`)
+  + `kfg:push-keys` kulcsgenerálás (a privát kulcs titkosan a `kfg_config`-ban)
+  + RFC 8291 payload-titkosítás kézi implementációval (külső függőség nélkül).
+  A 404/410-es (megszűnt) feliratkozások automatikusan törlődnek. Az ntfy-s
+  csatorna másodlagos fallback maradt.
+- [x] **E-mail-értesítés** a napi digestből: `DigestMail` (szöveges e-mail),
+  `DIGEST_MAIL_TO` beállítás (env vagy `kfg_config`) + SMTP.
+- [x] **Naptár-nézet kiteljesítése**: hálózati átlagsor, hétvége-kiemelés,
+  a hét napja a fejlécben, utolsó 30 nap, megfigyelésszám a tooltipben.
 
-## Közép táv
-- [ ] **Headway-előrejelzés**: az elkövetkező 1–2 óra várható követési
-  szabálytalansága egyszerű idősor-modellből.
-- [ ] **Megállószintű előrejelzés**: a FUTÁR becslés pontosságának
-  (`kfg_agg_forecast`) felhasználásával konfidencia-intervallum a közeljövő
-  késésére.
-- [ ] **Alerts-összevetés mélyebben**: a BKK Alerts feed ok-elemzése a
-  késés-riasztásokhoz („zavar okozta-e?").
-- [ ] **Szervertelen (queue) feldolgozás** nagyobb terheléshez: a parse
-  jelenleg sorban fut percenként; 50+ vonalhoz Laravel queue + worker
-  skálázna.
+## Elkészült (közép táv)
+- [x] **Headway-előrejelzés**: a következő 2×15 perc várható CV-je az utolsó
+  2 óra CV-trendjének lineáris extrapolációjából (`kfg_pred_headway`).
+- [x] **Megállószintű előrejelzés**: az utolsó két óra súlyozott átlaga +
+  konfidencia-intervallum a FUTÁR-becslés hibájából (`kfg_pred_stop`).
+- [x] **Alerts-összevetés mélyebben**: a zavaros óra >5 perc aránya vs. az
+  adott óra eddigi napokbeli átlaga (`kfg_alert_impact`, ok-elemzés).
+- [x] **Szervertelen (queue) feldolgozás**: `kfg:parse --queue` a pending
+  sorokat a `kfg` queue-ba dobja; a worker a `start.sh` / konténer-entrypoint
+  része (50+ vonalhoz skálázható, alapértelmezésben sync/soros).
 
 ## Megfontolt döntések
 - **Hitelesítés nincs** (mint az APEX-verzióban): az adatok nyilvánosak

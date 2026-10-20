@@ -50,6 +50,10 @@ Dedup: részleges unique index `(feed_type, feed_timestamp)` az OK/NEW sorokon
 | `kfg_trip_map` | RT trip → statikus GTFS trip párosítás |
 | `kfg_weather_hour` | Időjárás (open-meteo): csapadék, hőmérséklet, óránként |
 | `kfg_pred_next` | Előrejelzés a következő órára (+ előzmény-napok száma) |
+| `kfg_pred_headway` | Követési szabálytalanság előrejelzés (CV-trend, következő 2×15 perc) |
+| `kfg_pred_stop` | Megállónkénti késés-előrejelzés a következő órára (± intervallum) |
+| `kfg_alert_impact` | BKK zavarok ok-elemzése (zavaros óra vs. óra-átlag) |
+| `kfg_push_subscription` | In-app Web Push (VAPID) feliratkozások |
 | `kfg_api_status` | Külső API-k egészségügyi próbái (GROQ/NTFY/OPENMETEO) |
 | `kfg_daily_digest` | Napi automatikus összefoglaló (kezdőlap + push) |
 
