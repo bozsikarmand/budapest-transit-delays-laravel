@@ -184,25 +184,29 @@ megfigyelésszám áll):
   APEX-verzió viselkedése); a napok közti pontos szétválasztásuk ismert
   korlát.
 
-## 6. Amit a port során javítottam (az APEX-verzió ismert gyengéi)
+## 6. A port során felfedett finomítások (a két verzió szinkronban)
 
-Ezek tudatos eltérések az Oracle-verziótól – a mutatók definíciója azonos.
+A portolás közben néhány finom hiba bukkant ki az Oracle-verzióban; a
+felfedezéseket vissza is hordtam az APEX-be (2026-10-19-i javítócsomag, mindkét
+APEX-példányon éles). A lista azt dokumentálja, miben és miért tér el a két
+megvalósítás ma – a mutatók definíciója továbbra is azonos.
 
-1. **Inkrementális órás build.** Az eredeti `build_route_hourly`/`build_forecast`/
-   `build_stop_day` az EGÉSZ napot törölte és építette újra, miközben az STU
-   forrástábla 4 óra után törlődik – így a nap végén a kora reggeli órák
-   elvesztek. A Laravel-build csak az STU-ablak által még fedett órákat építi
-   újra, a korábbi órák megmaradnak.
+1. **A napi rebuild adatvesztése – két külön orvosság, egy gyökér.** Az STU
+   forrástábla 4 óra után törlődött, miközben az órás aggregátum a teljes napot
+   újraépítette – a nap végén a kora reggeli órák elvesztek. Az APEX-ben a
+   retenció 26 órára nőtt (a teljes nap mindig fedett); itt inkrementális órás
+   build dolgozik (csak az STU-ablak által fedett órák épülnek újra).
 2. **`kfg_agg_stop_hour` staging.** A megállószintű napi aggregátum az órás
    stagingből származik (a route_day mintájára: órás mediánok mediána) – így
    a „hol keletkezik a késés" elemzés teljes napot lát.
 3. **`tu_count` időzóna-egységesítés.** Az eredeti SQL a `to_char(observed_at,
-   'hh24')`-t (UTC) vetette össze a budapesti órával – a portban mindkettő
-   budapesti óra.
+   'hh24')`-t (UTC) vetette össze a budapesti órával – mindkét verzióban már
+   budapesti óra szerepel (APEX-be visszaportolva).
 4. **`build_prediction` bekötve.** Az Oracle-verzióban a függvény megvolt, de
-   nem volt ütemezve; itt a `build_all` hívja.
-5. **A `hianyzo-report` hard-coded `ora >= 16` szűrése elhagyva** (az eredeti
-   a gyűjtés első napjára volt szabva); minden óra látszik.
+   nem volt ütemezve – mindkét verzióban már a build hívja (APEX-be
+   visszaportolva).
+5. **A `hianyzo-report` hard-coded `ora >= 16` szűrése** – mindkét verzióból
+   törölve (a gyűjtés első napjára volt szabva); minden óra látszik.
 6. **PWA + ntfy + tema ugyanúgy**, de a belépés sosem kell: az app nyilvános
    és csak-olvas.
 7. **In-app Web Push**: az APEX-verzió tervezett VAPID-megoldása itt készült

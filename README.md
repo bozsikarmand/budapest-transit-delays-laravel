@@ -124,7 +124,7 @@ nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
 ## Dokumentáció
 
 - `MODSZERTAN.md` – a mutatók definíciója, a döntések, az ismert korlátok,
-  és a port során javított pontok (APEX-verzió gyengeségei).
+  és a port során felfedett finomítások (amelyek az APEX-verzióba is\n  visszakerültek – a két implementáció szinkronban van).
 - `docs/adatbazis-sema.md` – a séma dokumentációja (táblázat).
 - `docs/TELEPITES.md` – telepítés nulláról (helyi + konténer + PostgreSQL).
 - `docs/HOSTOLAS-OCI.md` – ingyenes 24/7 hosztolás OCI Always Free VM-en,
