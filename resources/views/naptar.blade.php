@@ -17,11 +17,20 @@
                         <tr>
                             <th>Vonal</th>
                             @foreach($days as $day)
-                                <th>{{ \Carbon\Carbon::parse($day)->format('m-d') }}</th>
+                                <th class="{{ $headers[$day]->hetvege ? 'kfg-hetvege' : '' }}">{{ $headers[$day]->cimke }}</th>
                             @endforeach
                         </tr>
                     </thead>
                     <tbody>
+                        <tr class="kfg-halozat">
+                            <th style="text-align:left">🌐 Hálózati átlag</th>
+                            @foreach($days as $day)
+                                @php $atlag = $networkAvg[$day] ?? null; @endphp
+                                <td @if($atlag !== null) class="{{ $atlag >= 90 ? 'kfg-jol' : ($atlag >= 70 ? 'kfg-kozepes' : 'kfg-rossz') }}" title="Hálózati átlag: {{ $atlag }} pont" @endif>
+                                    {{ $atlag ?? '' }}
+                                </td>
+                            @endforeach
+                        </tr>
                         @foreach($matrix as $vonal => $napok)
                             <tr>
                                 <th style="text-align:left">{{ $vonal }}</th>
@@ -40,9 +49,10 @@
                 <span class="kfg-badge kfg-jol">≥ 90 pont</span>
                 <span class="kfg-badge kfg-kozepes">70–89 pont</span>
                 <span class="kfg-badge kfg-rossz">&lt; 70 pont</span>
+                · a dőlt fejlécű oszlopok hétvégék · az utolsó 30 nap látszik
             </p>
         @endif
     </div>
-    <p class="kfg-caption">A mátrix minden napra és vonalra megmutatja a megbízhatósági pontszámot (0–100) - a színek a minősítést jelzik: zöld a megbízható, sárga a közepes, piros a rossz nap. (Az APEX-verzio naptár-nézetének matrix-megfelelője.)</p>
+    <p class="kfg-caption">A mátrix minden napra és vonalra megmutatja a megbízhatósági pontszámot (0–100) - a színek a minősítést jelzik: zöld a megbízható, sárga a közepes, piros a rossz nap. A „Hálózati átlag" sor a választott vonalak napi középértékét adja, a hétvégi oszlopok külön jelölve vannak, így a hét ritmusa is látszik. (Az APEX-verzió naptár-nézetének kiteljesített megfelelője.)</p>
 </div>
 @endsection

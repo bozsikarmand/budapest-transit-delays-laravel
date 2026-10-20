@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Kfg\ReportQueries;
+use Carbon\Carbon;
 
 /** 6. oldal - Naptar (vonalankenti napi pontszam, szinkodolva) */
 class CalendarController extends Controller
@@ -10,6 +11,7 @@ class CalendarController extends Controller
     public function __invoke(ReportQueries $q)
     {
         $scores = $q->calendarScores();
+        $networkAvg = collect($q->calendarNetworkAvg())->pluck('atlag', 'nap');
 
         // Vonalsorok x napok matrix
         $matrix = [];
@@ -22,9 +24,21 @@ class CalendarController extends Controller
         sort($days);
         ksort($matrix);
 
+        // Nap-fejlecek: m-d + het napja + hetvege jeloles
+        $headers = [];
+        foreach ($days as $day) {
+            $d = Carbon::parse($day);
+            $headers[$day] = (object) [
+                'cimke' => $d->format('m-d').' '.$d->isoFormat('dd'),
+                'hetvege' => $d->isWeekend(),
+            ];
+        }
+
         return view('naptar', [
             'matrix' => $matrix,
             'days' => $days,
+            'headers' => $headers,
+            'networkAvg' => $networkAvg,
         ]);
     }
 }
