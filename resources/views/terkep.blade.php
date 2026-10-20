@@ -26,11 +26,13 @@
     var map = L.map('kfg-map').setView([47.49, 19.05], 12);
 
     function tileUrl() {
+        // Sotet: Esri Dark Gray Canvas - kulcs nelkul; a CARTO dark_all
+        // 2026-tol API-kulcost kovetel (vizjel a csempeken), az Esri nem.
         return document.documentElement.getAttribute('data-theme') === 'dark'
-            ? 'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'
+            ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
             : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     }
-    var tiles = L.tileLayer(tileUrl(), { attribution: '© OpenStreetMap contributors © CARTO', maxZoom: 19 }).addTo(map);
+    var tiles = L.tileLayer(tileUrl(), { attribution: '© OpenStreetMap contributors · sötét alaptérkép: Esri', maxZoom: 19 }).addTo(map);
 
     // sotet/vilagos tema kovetese (a kfg-theme.js kapcsolojara)
     var origToggle = window.kfgToggleTheme;
