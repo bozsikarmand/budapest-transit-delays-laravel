@@ -305,3 +305,9 @@ table.kfg-table {
 .kfg-small { font-size: 13px; }
 .kfg-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
 canvas.kfg-chart { max-height: 320px; }
+
+/* ----- Naptar kiteljesitese + push gomb ----- */
+.kfg-hetvege { font-style: italic; opacity: 0.85; }
+.kfg-halozat th, .kfg-halozat td { border-top: 2px solid var(--kfg-border); font-weight: 600; }
+[data-theme="dark"] .kfg-halozat th, [data-theme="dark"] .kfg-halozat td { border-top-color: var(--kfg-border); }
+#kfg-push-toggle.kfg-push-on { color: var(--kfg-brand); font-weight: 600; }

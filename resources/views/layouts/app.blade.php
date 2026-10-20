@@ -31,7 +31,8 @@
             <li><a class="kfg-nav-link {{ $current === 'funkciok' ? 'active' : '' }}" href="{{ route('funkciok') }}"><span class="icon">📋</span> Funkciók</a></li>
         </ul>
         <div class="kfg-nav-footer">
-            <a href="https://ntfy.sh/kesesfigyelo" target="_blank" rel="noopener"><span class="icon">🔔</span> Push-értesítés bekapcsolása</a>
+            <button id="kfg-push-toggle" type="button" hidden><span class="icon">🔔</span> <span class="label">Push-értesítés itt</span></button>
+            <a href="https://ntfy.sh/kesesfigyelo" target="_blank" rel="noopener"><span class="icon">🔔</span> Push (ntfy)</a>
             <button id="kfg-theme-toggle" type="button"><span class="icon">◐</span> <span class="label">Sötét téma</span></button>
         </div>
     </nav>
@@ -59,6 +60,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <script src="/js/kfg-theme.js"></script>
 <script src="/js/kfg-app.js"></script>
+<script src="/js/kfg-push.js"></script>
 @stack('scripts')
 </body>
 </html>

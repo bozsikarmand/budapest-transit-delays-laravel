@@ -8,6 +8,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FeaturesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MapController;
+use App\Http\Controllers\PushController;
 use App\Http\Controllers\QualityController;
 use App\Http\Controllers\RouteDetailController;
 use App\Http\Controllers\ThreeDayController;
@@ -36,3 +37,8 @@ Route::get('/export/{report}.csv', ExportController::class)->name('export');
 
 // AI-asszisztens (Groq)
 Route::post('/api/ai/chat', [AiController::class, 'chat'])->name('ai.chat');
+
+// In-app Web Push (VAPID) feliratkozas-kezeles
+Route::get('/api/push/key', [PushController::class, 'key'])->name('push.key');
+Route::post('/api/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
+Route::post('/api/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
