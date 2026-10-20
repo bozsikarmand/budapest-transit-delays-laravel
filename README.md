@@ -9,6 +9,10 @@ Ez a **Laravel-portja** a [kesesfigyelo-apex](https://github.com/bozsikarmand/ke
 és ugyanazok a képernyők, hordozható PHP-stacken. A módszertan és a port során
 hozott javítások: **MODSZERTAN.md**.
 
+**Éles, nyilvános példány:** https://kesesfigyelo-laravel.armands.dev
+(Cloudflare Tunnelön át, bejelentkezés nélkül; az adatok a BKK OpenData
+(CC BY 4.0) nyilvános adatai.)
+
 ## Hogyan működik (architektúra)
 
 ```
