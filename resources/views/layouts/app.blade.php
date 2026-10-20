@@ -8,7 +8,7 @@
     <title>@yield('title', 'Késésfigyelő')</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/app-icon-32.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/css/kfg.css">
+    @vite(['resources/css/app.css'])
     @stack('head')
 </head>
 <body @yield('body-attrs')>
