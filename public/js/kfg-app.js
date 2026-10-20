@@ -70,7 +70,9 @@
   if (quick) {
     quick.addEventListener('click', function () {
       input.value = quick.textContent;
-      form.dispatchEvent(new Event('submit'));
+      // cancelable kell, kulonben a szintetikus submit nem akadalyozhato meg
+      // es az urlap alapertelmezett kuldese ujratolti az oldalt (bezarna az AI-dialogot)
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
   }
 
