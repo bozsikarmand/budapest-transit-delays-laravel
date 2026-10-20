@@ -28,11 +28,11 @@ return new class extends Migration
             $table->bigIncrements('digest_id');
             $table->date('nap');                    // az osszefoglalt nap (budapesti)
             $table->timestamp('created_at');
-            $table->double('atlag_median_perc')->nullable();
+            $table->decimal('atlag_median_perc', 12, 6)->nullable();
             $table->string('legjobb_vonal', 64)->nullable();
-            $table->double('legjobb_perc')->nullable();
+            $table->decimal('legjobb_perc', 12, 6)->nullable();
             $table->string('legrosszabb_vonal', 64)->nullable();
-            $table->double('legrosszabb_perc')->nullable();
+            $table->decimal('legrosszabb_perc', 12, 6)->nullable();
             $table->integer('hianyzo_jaratok')->nullable();
             $table->integer('riasztasok')->nullable();
             $table->text('szoveg');

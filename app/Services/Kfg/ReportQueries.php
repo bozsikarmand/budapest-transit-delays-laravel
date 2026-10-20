@@ -69,13 +69,16 @@ class ReportQueries
         $legrosszabb = $rang->sortByDesc('med_perc')->first();
         $legjobb = $rang->sortBy('med_perc')->first();
 
-        // Fetchek az elmult oraban
+        // Fetchek az elmult oraban (a perc-lefedettséget PHP-ban számoljuk:
+        // a substr(timestamp) SQLite-on és PG-n másképp viselkedik)
         $fetchPerc = DB::table('kfg_rt_raw')
             ->where('feed_type', '<>', BkkFetcher::FEED_GTFS_ZIP)
             ->where('feed_type', '<>', BkkFetcher::FEED_WEATHER)
             ->where('fetched_at', '>', now()->utc()->subHour()->format('Y-m-d H:i:s'))
-            ->selectRaw('count(distinct substr(fetched_at, 1, 16)) as percek')
-            ->value('percek');
+            ->pluck('fetched_at')
+            ->map(fn ($t) => substr((string) $t, 0, 16))
+            ->unique()
+            ->count();
 
         $aktivJarmuvek = DB::table('kfg_rt_vehicle_position')
             ->where('observed_at', '>', now()->utc()->subMinutes(5)->format('Y-m-d H:i:s'))
@@ -221,11 +224,17 @@ class ReportQueries
     /** Median keses napok szerint (nap-chart). */
     public function routeDaily(string $routeId): array
     {
+        // a nap formazasat PHP-ban (substr(date) nem portable: SQLite string,
+        // PG valodi date tipus)
         return DB::table('kfg_agg_route_day as d')
             ->where('d.route_id', $routeId)
             ->orderBy('d.nap')
-            ->get([DB::raw('substr(d.nap, 6, 5) as nap'), DB::raw('round(d.median_delay_s/60, 1) as keses_perc'), 'd.score as pontszam'])
-            ->all();
+            ->get(['d.nap', DB::raw('round(d.median_delay_s/60, 1) as keses_perc'), 'd.score as pontszam'])
+            ->map(fn ($r) => (object) [
+                'nap' => substr((string) $r->nap, 5, 5),
+                'keses_perc' => $r->keses_perc,
+                'pontszam' => $r->pontszam,
+            ])->all();
     }
 
     /** Hol kesnek a jaratok? (ma, megallonkent, top 30). */

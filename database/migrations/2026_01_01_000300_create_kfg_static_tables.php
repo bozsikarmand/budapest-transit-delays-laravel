@@ -44,8 +44,8 @@ return new class extends Migration
         Schema::create('kfg_st_stop', function (Blueprint $table) {
             $table->string('stop_id', 64)->primary();
             $table->string('stop_name', 200)->nullable();
-            $table->double('stop_lat')->nullable();
-            $table->double('stop_lon')->nullable();
+            $table->decimal('stop_lat', 12, 6)->nullable();
+            $table->decimal('stop_lon', 12, 6)->nullable();
         });
 
         // Menetrendi megalloidok. A GTFS "HH:MM:SS" szoveget masodpercben is taroljuk

@@ -20,10 +20,10 @@ return new class extends Migration
             $table->integer('ora');
             $table->integer('obs_count')->default(0);   // megfigyelesszam: minden allitas mogott
             $table->integer('tu_count')->default(0);    // megfigyelt kulonbozo jaratok
-            $table->double('median_dep_delay')->nullable();  // mp
-            $table->double('p90_dep_delay')->nullable();
-            $table->double('avg_dep_delay')->nullable();
-            $table->double('pct_dep_gt5')->nullable();  // %: >5 perc indulasi keses
+            $table->decimal('median_dep_delay', 12, 6)->nullable();  // mp
+            $table->decimal('p90_dep_delay', 12, 6)->nullable();
+            $table->decimal('avg_dep_delay', 12, 6)->nullable();
+            $table->decimal('pct_dep_gt5', 12, 6)->nullable();  // %: >5 perc indulasi keses
 
             $table->primary(['route_id', 'nap', 'ora'], 'kfg_agg_route_hour_pk');
         });
@@ -36,10 +36,10 @@ return new class extends Migration
             $table->date('nap');
             $table->timestamp('slot');              // 15 perces ablak kezdete (UTC)
             $table->integer('direction_id');
-            $table->double('headway_avg_s')->nullable();
-            $table->double('headway_stddev_s')->nullable();
-            $table->double('cv')->nullable();
-            $table->double('extra_wait_s')->nullable();  // (H/2)*CV^2
+            $table->decimal('headway_avg_s', 12, 6)->nullable();
+            $table->decimal('headway_stddev_s', 12, 6)->nullable();
+            $table->decimal('cv', 12, 6)->nullable();
+            $table->decimal('extra_wait_s', 12, 6)->nullable();  // (H/2)*CV^2
             $table->integer('events_count')->default(0);
 
             $table->primary(['route_id', 'nap', 'slot', 'direction_id'], 'kfg_agg_headway_pk');
@@ -68,10 +68,10 @@ return new class extends Migration
             $table->integer('ora');
             $table->string('stop_id', 64);
             $table->integer('obs_count')->default(0);
-            $table->double('avg_keses_s')->nullable();
-            $table->double('median_keses_s')->nullable();
-            $table->double('p90_keses_s')->nullable();
-            $table->double('pct_gt5')->nullable();
+            $table->decimal('avg_keses_s', 12, 6)->nullable();
+            $table->decimal('median_keses_s', 12, 6)->nullable();
+            $table->decimal('p90_keses_s', 12, 6)->nullable();
+            $table->decimal('pct_gt5', 12, 6)->nullable();
 
             $table->primary(['route_id', 'nap', 'ora', 'stop_id'], 'kfg_agg_stop_hour_pk');
         });
@@ -82,10 +82,10 @@ return new class extends Migration
             $table->date('nap');
             $table->string('stop_id', 64);
             $table->integer('obs_count')->default(0);
-            $table->double('avg_keses_s')->nullable();
-            $table->double('median_keses_s')->nullable();
-            $table->double('p90_keses_s')->nullable();
-            $table->double('pct_gt5')->nullable();
+            $table->decimal('avg_keses_s', 12, 6)->nullable();
+            $table->decimal('median_keses_s', 12, 6)->nullable();
+            $table->decimal('p90_keses_s', 12, 6)->nullable();
+            $table->decimal('pct_gt5', 12, 6)->nullable();
 
             $table->primary(['route_id', 'nap', 'stop_id'], 'kfg_agg_stop_day_pk');
         });
@@ -95,10 +95,10 @@ return new class extends Migration
             $table->string('route_id', 64);
             $table->date('nap');
             $table->integer('obs_count')->default(0);
-            $table->double('median_delay_s')->nullable();
-            $table->double('p90_delay_s')->nullable();
-            $table->double('pct_gt5')->nullable();
-            $table->double('score')->nullable();
+            $table->decimal('median_delay_s', 12, 6)->nullable();
+            $table->decimal('p90_delay_s', 12, 6)->nullable();
+            $table->decimal('pct_gt5', 12, 6)->nullable();
+            $table->decimal('score', 12, 6)->nullable();
 
             $table->primary(['route_id', 'nap'], 'kfg_agg_route_day_pk');
         });
@@ -110,9 +110,9 @@ return new class extends Migration
             $table->string('route_id', 64);
             $table->date('nap');
             $table->integer('ora');
-            $table->double('med_abs_err_s')->nullable();
-            $table->double('avg_abs_err_s')->nullable();
-            $table->double('within_1min_pct')->nullable();   // %: |hiba| <= 60 mp
+            $table->decimal('med_abs_err_s', 12, 6)->nullable();
+            $table->decimal('avg_abs_err_s', 12, 6)->nullable();
+            $table->decimal('within_1min_pct', 12, 6)->nullable();   // %: |hiba| <= 60 mp
             $table->integer('obs_count')->default(0);
 
             $table->primary(['route_id', 'nap', 'ora'], 'kfg_agg_forecast_pk');
@@ -125,8 +125,8 @@ return new class extends Migration
             $table->string('route_id', 64);
             $table->date('nap');
             $table->integer('ora');
-            $table->double('hourly_pct_gt5')->nullable();
-            $table->double('daily_pct_gt5')->nullable();
+            $table->decimal('hourly_pct_gt5', 12, 6)->nullable();
+            $table->decimal('daily_pct_gt5', 12, 6)->nullable();
             $table->timestamp('created_at');
 
             $table->unique(['route_id', 'nap', 'ora'], 'kfg_alert_feed_uq');
@@ -144,8 +144,8 @@ return new class extends Migration
         Schema::create('kfg_weather_hour', function (Blueprint $table) {
             $table->date('nap');
             $table->integer('ora');
-            $table->double('precip_mm')->nullable();
-            $table->double('temp_c')->nullable();
+            $table->decimal('precip_mm', 12, 6)->nullable();
+            $table->decimal('temp_c', 12, 6)->nullable();
 
             $table->primary(['nap', 'ora'], 'kfg_weather_hour_pk');
         });
@@ -155,7 +155,7 @@ return new class extends Migration
             $table->string('route_id', 64);
             $table->date('pred_nap');
             $table->integer('pred_ora');
-            $table->double('pred_score')->nullable();
+            $table->decimal('pred_score', 12, 6)->nullable();
             $table->integer('days_used')->default(0);
             $table->timestamp('computed_at');
 

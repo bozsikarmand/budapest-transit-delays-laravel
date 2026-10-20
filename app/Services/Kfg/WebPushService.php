@@ -260,17 +260,20 @@ class WebPushService
             .(isset($parts['port']) ? ':'.$parts['port'] : '');
     }
 
-    /** OpenSSL EC koordinata -> 32 bajt nyers (PHP 8.4: binaris; regebben hex). */
+    /** OpenSSL EC koordinata -> pontosan 32 bajt (a PHP/openssl verziok
+     *  kulonbozoen adjak vissza: hex, nyers, vagy 0x00-paddelt 33 bajt). */
     public static function ecCoordToBin(string $coord): string
     {
         if (strlen($coord) === 64 && ctype_xdigit($coord)) {
             return hex2bin($coord);
         }
-        if (strlen($coord) !== 32) {
+        // bal oldali 0x00 maradek-bajt levagasa (33 bajt eseten)
+        $coord = ltrim($coord, "\x00");
+        if (strlen($coord) > 32) {
             throw new \InvalidArgumentException('Ismeretlen EC koordinata formatum');
         }
 
-        return $coord;
+        return str_pad($coord, 32, "\x00", STR_PAD_LEFT);
     }
 
     /** Nyers (65 bajt, 0x04||X||Y) EC publikus kulcs -> PEM (SPKI). */

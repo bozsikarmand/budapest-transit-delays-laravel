@@ -83,10 +83,10 @@ return new class extends Migration
             $table->integer('trip_schedule_rel')->nullable();
             $table->string('vehicle_id', 64);
             $table->string('vehicle_label', 256)->nullable();
-            $table->double('latitude')->nullable();
-            $table->double('longitude')->nullable();
-            $table->double('bearing')->nullable();
-            $table->double('speed')->nullable();
+            $table->decimal('latitude', 12, 6)->nullable();
+            $table->decimal('longitude', 12, 6)->nullable();
+            $table->decimal('bearing', 12, 6)->nullable();
+            $table->decimal('speed', 12, 6)->nullable();
             $table->integer('current_stop_sequence')->nullable();
             $table->string('stop_id', 64)->nullable();
             $table->integer('current_status')->nullable();  // 0 INCOMING_AT / 1 STOPPED_AT / 2 IN_TRANSIT_TO

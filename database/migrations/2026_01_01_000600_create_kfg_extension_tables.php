@@ -35,8 +35,8 @@ return new class extends Migration
             $table->date('nap');
             $table->timestamp('pred_slot');           // elorejelzett 15 perces ablak kezdete (UTC)
             $table->integer('direction_id');
-            $table->double('vart_cv')->nullable();    // varhato szabalytalansag (extrapolalt)
-            $table->double('vart_extra_wait_s')->nullable(); // (H/2)*CV^2 az utolso atlag H-val
+            $table->decimal('vart_cv', 12, 6)->nullable();    // varhato szabalytalansag (extrapolalt)
+            $table->decimal('vart_extra_wait_s', 12, 6)->nullable(); // (H/2)*CV^2 az utolso atlag H-val
             $table->integer('slots_used')->default(0);       // a trendhez hasznalt ablakok szama
             $table->timestamp('computed_at');
 
@@ -51,9 +51,9 @@ return new class extends Migration
             $table->string('stop_id', 64);
             $table->date('nap');
             $table->integer('pred_ora');              // budapesti ora
-            $table->double('vart_keses_s')->nullable();   // varhato indulasi keses (mp)
-            $table->double('also_s')->nullable();         // intervallum also hatara (mp)
-            $table->double('felso_s')->nullable();        // intervallum felso hatara (mp)
+            $table->decimal('vart_keses_s', 12, 6)->nullable();   // varhato indulasi keses (mp)
+            $table->decimal('also_s', 12, 6)->nullable();         // intervallum also hatara (mp)
+            $table->decimal('felso_s', 12, 6)->nullable();        // intervallum felso hatara (mp)
             $table->integer('obs_count')->default(0);     // a becsles mogotti megfigyelesszam
             $table->timestamp('computed_at');
 
@@ -68,9 +68,9 @@ return new class extends Migration
             $table->string('route_id', 64);
             $table->date('nap');
             $table->integer('ora');                   // a zavar budapesti oraja
-            $table->double('pct_gt5_zavaros_ora')->nullable();  // az orai >5 perc arany
-            $table->double('pct_gt5_atlag')->nullable();        // az ora eddigi napokbeli atlaga
-            $table->double('kulonbseg_pct')->nullable();        // elteres (szazalekpont)
+            $table->decimal('pct_gt5_zavaros_ora', 12, 6)->nullable();  // az orai >5 perc arany
+            $table->decimal('pct_gt5_atlag', 12, 6)->nullable();        // az ora eddigi napokbeli atlaga
+            $table->decimal('kulonbseg_pct', 12, 6)->nullable();        // elteres (szazalekpont)
             $table->timestamp('computed_at');
 
             $table->unique(['alert_row_id', 'route_id'], 'kfg_alert_impact_uq');

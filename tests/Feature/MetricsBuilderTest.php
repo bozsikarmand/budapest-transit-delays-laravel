@@ -116,7 +116,7 @@ class MetricsBuilderTest extends TestCase
         app(MetricsBuilder::class)->buildRouteHourly($this->nap);
 
         $row = DB::table('kfg_agg_route_hour')->where('route_id', 'R46')->first();
-        $this->assertSame(75.0, $row->pct_dep_gt5);
+        $this->assertSame(75.0, (float) $row->pct_dep_gt5);
     }
 
     public function test_reliability_score_formula(): void
@@ -205,7 +205,7 @@ class MetricsBuilderTest extends TestCase
         $row = DB::table('kfg_agg_forecast')->where('route_id', 'R46')->first();
         $this->assertNotNull($row);
         $this->assertEqualsWithDelta(30.0, $row->med_abs_err_s, 0.1);
-        $this->assertSame(100.0, $row->within_1min_pct);
+        $this->assertSame(100.0, (float) $row->within_1min_pct);
         $this->assertSame(1, $row->obs_count);
     }
 
