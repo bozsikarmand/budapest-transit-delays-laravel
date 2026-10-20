@@ -1,0 +1,52 @@
+#cloud-config
+# Kesesfigyelo (Laravel) - Hetzner Cloud automatikus telepitese.
+# Hetzner Konzol -> Servers -> Add Server -> Advanced -> Cloud Config: IDE EZT.
+# A Hetzner Ubuntu kepe root-kent indul (nincs ubuntu user), ezert a
+# telepites /root alatt fut. A titkok (BKK_API_KEY, GROQ_API_KEY, ...) a
+# scriptbe NEM kerulnek be; telepites utan ssh-n adjuk hozza a .env-hez:
+#   docker compose -f docker-compose.pg.yml restart app
+#   docker compose -f docker-compose.pg.yml exec app php artisan kfg:fetch-static
+
+package_update: true
+packages:
+  - git
+  - curl
+
+write_files:
+  - path: /root/deploy-kfg.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Auto-telepites: docker + repó + env-váz + stack indítás
+      set -euo pipefail
+      LOG=/var/log/kfg-deploy.log
+      exec >> "$LOG" 2>&1
+      echo "=== deploy start: $(date -Is)"
+      cd /root
+
+      if ! command -v docker >/dev/null 2>&1; then
+        curl -fsSL https://get.docker.com | sh
+      fi
+
+      if [ ! -d kesesfigyelo-laravel ]; then
+        git clone https://github.com/bozsikarmand/kesesfigyelo-laravel.git
+      fi
+      cd kesesfigyelo-laravel
+      git pull --ff-only || true
+
+      if [ ! -f .env ]; then
+        cp .env.example .env
+        sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env
+        # a kulcsok (BKK_API_KEY, GROQ_API_KEY, NTFY_TOPIC, PG_PASSWORD) kesobb,
+        # ssh-n jon be - ezert ide placeholder kerul
+        echo "# Kulcsok beszurva kesobb (ssh)" >> .env
+      fi
+
+      docker compose -f docker-compose.pg.yml pull || true
+      docker compose -f docker-compose.pg.yml up --build -d
+
+      echo "=== deploy vege: $(date -Is)"
+      echo "Kesz: a kulcsok hozzaadasa utan: docker compose -f docker-compose.pg.yml restart app"
+
+runcmd:
+  - /root/deploy-kfg.sh
