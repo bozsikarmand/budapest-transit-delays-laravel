@@ -69,9 +69,10 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-<script src="/js/kfg-theme.js"></script>
-<script src="/js/kfg-app.js"></script>
-<script src="/js/kfg-push.js"></script>
+{{-- verzio a filemod ideje alapjan: a bongeszo cache ne tartson regi JS-t --}}
+<script src="/js/kfg-theme.js?v={{ filemtime(public_path('js/kfg-theme.js')) }}"></script>
+<script src="/js/kfg-app.js?v={{ filemtime(public_path('js/kfg-app.js')) }}"></script>
+<script src="/js/kfg-push.js?v={{ filemtime(public_path('js/kfg-push.js')) }}"></script>
 @stack('scripts')
 </body>
 </html>
