@@ -10,6 +10,7 @@
 
 :root {
     --kfg-brand: #0f766e;
+    --kfg-accent: #f2c230;
     --kfg-bg: #f4f5f7;
     --kfg-surface: #ffffff;
     --kfg-text: #1f2937;
@@ -34,6 +35,7 @@
 
 @theme inline {
     --color-brand: var(--kfg-brand);
+    --color-accent: var(--kfg-accent);
     --color-canvas: var(--kfg-bg);
     --color-surface: var(--kfg-surface);
     --color-ink: var(--kfg-text);
@@ -43,7 +45,8 @@
     --color-warn: var(--kfg-warn);
     --color-bad: var(--kfg-bad);
     --shadow-card: var(--kfg-shadow);
-    --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
 body {
@@ -67,6 +70,8 @@ body {
     .kfg-nav-brand {
         @apply flex items-center gap-2.5 px-4 py-4 text-lg font-bold text-brand
                no-underline border-b border-line;
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
     }
     .kfg-nav ul {
         @apply list-none m-0 py-2;
@@ -78,8 +83,8 @@ body {
         background: color-mix(in srgb, var(--kfg-brand) 10%, transparent);
     }
     .kfg-nav a.kfg-nav-link.active {
-        background: color-mix(in srgb, var(--kfg-brand) 15%, transparent);
-        border-left: 3px solid var(--kfg-brand);
+        background: color-mix(in srgb, var(--kfg-accent) 16%, transparent);
+        border-left: 3px solid var(--kfg-accent);
         padding-left: 13px;
         @apply text-brand font-semibold;
     }
@@ -158,11 +163,12 @@ body {
 
     /* ----- Hero ----- */
     .kfg-hero {
-        background: linear-gradient(135deg, var(--kfg-brand), #115e59);
+        background: #0b5a54;
         @apply text-white rounded-xl px-7 py-6 mb-5;
     }
     .kfg-hero h1 {
-        @apply m-0 mb-2 text-[26px];
+        @apply m-0 mb-2 text-[27px] font-bold tracking-tight;
+        font-family: var(--font-display);
     }
     .kfg-hero p {
         @apply m-0 opacity-90;
@@ -171,7 +177,7 @@ body {
 
     /* ----- Régiók (kártyák) ----- */
     .kfg-region {
-        @apply bg-surface border border-line rounded-[10px] shadow-card mb-5 overflow-hidden;
+        @apply bg-surface border border-line rounded-[10px] mb-5 overflow-hidden;
     }
     .kfg-region > h2 {
         @apply m-0 px-[18px] py-3.5 text-[16.5px] border-b border-line;
@@ -192,7 +198,12 @@ body {
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     }
     .kfg-card {
-        @apply bg-surface border border-line rounded-[10px] p-4 shadow-card;
+        @apply bg-surface border border-line rounded-lg p-4;
+    }
+    .kfg-card .kfg-card-value {
+        font-family: var(--font-display);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
     }
     .kfg-card .kfg-card-title {
         @apply text-[13px] text-muted mb-1.5;
@@ -330,6 +341,13 @@ body {
     }
     .kfg-ai-form button {
         @apply bg-brand text-white border-0 rounded-lg px-4 py-2 cursor-pointer font-semibold;
+    }
+
+    /* ----- Vonalszam-jelveny (BKK-s vonaljelzes a tablazatokban) ----- */
+    .kfg-line-badge {
+        @apply inline-flex items-center justify-center min-w-[34px] px-1.5 py-0.5 rounded-md
+               bg-brand text-white text-[13px] font-bold tabular-nums tracking-tight;
+        font-family: var(--font-display);
     }
 
     /* ----- Egyéb ----- */

@@ -6,7 +6,7 @@
 @section('content')
 <div class="kfg-hero">
     <h1>Késésfigyelő</h1>
-    <p>A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy <strong>melyik vonalon, mikor romlik el a menetrend</strong> – és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.</p>
+    <p>A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy melyik vonalon, mikor romlik el a menetrend – és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.</p>
 </div>
 
 <div class="kfg-region">

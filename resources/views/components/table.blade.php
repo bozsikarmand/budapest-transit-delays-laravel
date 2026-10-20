@@ -19,7 +19,13 @@
                     @forelse($rows as $row)
                         <tr>
                             @foreach($row as $i => $cell)
-                                <td class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">{{ $cell ?? '–' }}</td>
+                                <td class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">
+                                    @if(($headers[$i] ?? '') === 'Vonal' && $cell)
+                                        <span class="kfg-line-badge">{{ $cell }}</span>
+                                    @else
+                                        {{ $cell ?? '–' }}
+                                    @endif
+                                </td>
                             @endforeach
                         </tr>
                     @empty
