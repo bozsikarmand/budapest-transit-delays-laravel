@@ -108,3 +108,29 @@
       });
   });
 })();
+
+/* ----- Mobil fiokos menu: kapcsolo, hatter, linkre/Escape-re zarodas ----- */
+(function () {
+    var nav = document.getElementById('kfg-nav');
+    var toggle = document.getElementById('kfg-nav-toggle');
+    var backdrop = document.getElementById('kfg-nav-backdrop');
+    if (!nav || !toggle) return;
+
+    function setOpen(open) {
+        nav.classList.toggle('open', open);
+        if (backdrop) backdrop.classList.toggle('show', open);
+    }
+
+    toggle.addEventListener('click', function () {
+        setOpen(!nav.classList.contains('open'));
+    });
+    if (backdrop) {
+        backdrop.addEventListener('click', function () { setOpen(false); });
+    }
+    nav.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setOpen(false);
+    });
+})();

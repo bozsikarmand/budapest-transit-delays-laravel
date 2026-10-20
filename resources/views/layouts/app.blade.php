@@ -12,8 +12,15 @@
     @stack('head')
 </head>
 <body @yield('body-attrs')>
+<div class="kfg-mobile-bar">
+    <button id="kfg-nav-toggle" type="button" aria-label="Menü nyitása/zárása">☰</button>
+    <a class="kfg-nav-brand" href="{{ route('home') }}">
+        <img src="/icons/app-icon-32.png" alt="" width="26" height="26">
+        Késésfigyelő
+    </a>
+</div>
 <div class="kfg-layout">
-    <nav class="kfg-nav" aria-label="Főmenü">
+    <nav class="kfg-nav" id="kfg-nav" aria-label="Főmenü">
         <a class="kfg-nav-brand" href="{{ route('home') }}">
             <img src="/icons/app-icon-32.png" alt="" width="28" height="28">
             Késésfigyelő
@@ -36,6 +43,7 @@
             <button id="kfg-theme-toggle" type="button"><span class="icon">◐</span> <span class="label">Sötét téma</span></button>
         </div>
     </nav>
+    <div class="kfg-nav-backdrop" id="kfg-nav-backdrop"></div>
 
     <main class="kfg-main">
         @yield('content')

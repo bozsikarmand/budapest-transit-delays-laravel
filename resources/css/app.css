@@ -97,6 +97,22 @@ body {
         @apply text-brand;
     }
 
+    /* ----- Mobil fejlecsav (a fiokos menu kapcsolojaval; csak 800px alatt latszik) ----- */
+    .kfg-mobile-bar {
+        display: none;
+    }
+    @media (max-width: 800px) {
+        .kfg-mobile-bar {
+            @apply flex items-center gap-3 sticky top-0 z-[1050] bg-surface border-b border-line px-3.5 py-2.5;
+        }
+        .kfg-mobile-bar button {
+            @apply bg-transparent border border-line rounded-lg text-xl leading-none px-2.5 py-1.5 cursor-pointer text-ink;
+        }
+        .kfg-mobile-bar .kfg-nav-brand {
+            @apply border-b-0 p-0 text-base;
+        }
+    }
+
     .kfg-main {
         @apply flex-1 min-w-0 p-6;
         max-width: 1280px;
@@ -111,9 +127,33 @@ body {
         .kfg-main { max-width: 2240px; }
     }
     @media (max-width: 800px) {
-        .kfg-layout { @apply flex-col; }
-        .kfg-nav { @apply w-full h-auto static; }
-        .kfg-main { @apply p-4; }
+        .kfg-layout {
+            @apply flex-col;
+        }
+        /* A nav off-canvas fiokkent csuszik be, a mobil savrol nyithato */
+        .kfg-nav {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: min(280px, 85vw);
+            height: 100vh;
+            transform: translateX(-105%);
+            transition: transform .25s ease;
+            z-index: 1100;
+        }
+        .kfg-nav.open {
+            transform: translateX(0);
+            box-shadow: 0 0 44px rgba(0, 0, 0, .4);
+        }
+        .kfg-nav-backdrop.show {
+            @apply block fixed inset-0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 1090;
+        }
+        .kfg-main {
+            @apply p-4;
+        }
     }
 
     /* ----- Hero ----- */
