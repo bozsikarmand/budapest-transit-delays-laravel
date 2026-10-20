@@ -4,6 +4,7 @@ namespace App\Services\Kfg;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use PDO;
 
 /**
  * BKK FUTAR feed-letolto (Oracle: kfg_fetch csomag portja).
@@ -249,16 +250,25 @@ class BkkFetcher
 
     private function insertRaw(string $feedType, ?int $httpStatus, ?int $feedTs, ?string $payload, ?int $bytes, string $parseStatus, ?string $error = null): void
     {
-        DB::table('kfg_rt_raw')->insert([
-            'feed_type' => $feedType,
-            'fetched_at' => now()->utc(),
-            'http_status' => $httpStatus,
-            'feed_timestamp' => $feedTs,
-            'payload' => $payload,
-            'payload_bytes' => $bytes,
-            'error_msg' => $error ? substr($error, 0, 4000) : null,
-            'parse_status' => $parseStatus,
-        ]);
+        // A payload bytea: a pgsql driver a sima string-kotesnel szoveg-kent
+        // kuldi, es a text->bytea konverzio az elso NUL-bajtnal elvagja
+        // (a zip fejlec 5. bajta utan NUL -> 70 MB-bol 5 bajt lett). A
+        // PDO::PARAM_LOB binaris formatumban kuldi - igy round-trip biztos.
+        $pdo = DB::connection()->getPdo();
+        $stmt = $pdo->prepare(
+            'insert into kfg_rt_raw
+               (feed_type, fetched_at, http_status, feed_timestamp, payload, payload_bytes, error_msg, parse_status)
+             values (?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->bindValue(1, $feedType);
+        $stmt->bindValue(2, now()->utc()->format('Y-m-d H:i:s'));
+        $stmt->bindValue(3, $httpStatus, $httpStatus === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(4, $feedTs, $feedTs === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(5, $payload, $payload === null ? PDO::PARAM_NULL : PDO::PARAM_LOB);
+        $stmt->bindValue(6, $bytes, $bytes === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(7, $error === null ? null : substr($error, 0, 4000));
+        $stmt->bindValue(8, $parseStatus);
+        $stmt->execute();
     }
 
     private function logRaw(string $feedType, ?int $status, ?int $feedTs, ?string $payload, string $error): string
