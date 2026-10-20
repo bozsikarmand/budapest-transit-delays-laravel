@@ -37,7 +37,10 @@ class GtfsStaticLoader
         }
 
         try {
-            $files = $this->extractFiles($raw->payload);
+            // PostgreSQL bytea oszlop eroforras-streamkent jon vissza a
+            // pgsql driverrel (SQLite-n string) - normalizalni kell
+            $payload = is_resource($raw->payload) ? stream_get_contents($raw->payload) : $raw->payload;
+            $files = $this->extractFiles($payload);
 
             $feedVersion = null;
             if (isset($files['feed_info.txt'])) {
