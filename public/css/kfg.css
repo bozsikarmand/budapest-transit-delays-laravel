@@ -332,3 +332,8 @@ canvas.kfg-chart { max-height: 320px; }
 @media (min-width: 2560px) {
     .kfg-main { max-width: 2240px; }
 }
+
+/* Ultraszelesen a terkep is magasodjon (a szelesvasznu hely kihasznalasa) */
+@media (min-width: 1920px) {
+    #kfg-map { height: 74vh; }
+}
