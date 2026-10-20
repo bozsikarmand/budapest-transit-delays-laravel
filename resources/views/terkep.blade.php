@@ -50,12 +50,21 @@
         }).addTo(map).bindTooltip(s.tooltip);
     });
 
-    // Elo jarmuvek (elmult 3 perc)
+    // Elo jarmuvek (elmult 3 perc) - ikonok: villamos/metro sinit jelol, egyeb buszt
+    function jarmuIcon(glyph) {
+        return L.divIcon({
+            className: 'kfg-vehicle-marker',
+            html: '<span class="kfg-vehicle-glyph">' + glyph + '</span>',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10],
+        });
+    }
+    var busIcon = jarmuIcon('&#128652;');   // busz
+    var railIcon = jarmuIcon('&#128651;');  // villamos/metro (sines jarmu)
     var vehicles = @json($vehicles);
     vehicles.forEach(function (v) {
-        L.circleMarker([v.lat, v.lon], {
-            radius: 5, color: '#0f766e', fillColor: '#14b8a6', fillOpacity: 0.9, weight: 1
-        }).addTo(map).bindTooltip(v.tooltip || 'jármű');
+        var icon = (v.route_type === 0 || v.route_type === 1) ? railIcon : busIcon;
+        L.marker([v.lat, v.lon], { icon: icon }).addTo(map).bindTooltip(v.tooltip || 'jármű');
     });
 })();
 </script>

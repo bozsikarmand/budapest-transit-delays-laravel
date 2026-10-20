@@ -368,10 +368,11 @@ class ReportQueries
             ->whereNotNull('v.latitude')->whereNotNull('v.longitude')
             ->whereBetween('v.latitude', [47, 48])
             ->whereBetween('v.longitude', [18, 20])
-            ->get(['v.vehicle_id as id', 'r.route_short_name as name', 'v.vehicle_label', 'v.latitude as lat', 'v.longitude as lon']);
+            ->get(['v.vehicle_id as id', 'r.route_short_name as name', 'r.route_type', 'v.vehicle_label', 'v.latitude as lat', 'v.longitude as lon']);
 
         return $rows->map(fn ($r) => [
             'id' => $r->id, 'name' => $r->name, 'lat' => (float) $r->lat, 'lon' => (float) $r->lon,
+            'route_type' => $r->route_type === null ? null : (int) $r->route_type,
             'tooltip' => trim(($r->name ?? '').' '.$r->vehicle_label),
         ])->values()->all();
     }

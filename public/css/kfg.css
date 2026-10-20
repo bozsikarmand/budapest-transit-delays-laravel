@@ -311,3 +311,24 @@ canvas.kfg-chart { max-height: 320px; }
 .kfg-halozat th, .kfg-halozat td { border-top: 2px solid var(--kfg-border); font-weight: 600; }
 [data-theme="dark"] .kfg-halozat th, [data-theme="dark"] .kfg-halozat td { border-top-color: var(--kfg-border); }
 #kfg-push-toggle.kfg-push-on { color: var(--kfg-brand); font-weight: 600; }
+
+/* Jarmu-ikonok a terkepen (emoji-glyph, kulcs/asset nelkul, mindket teman lathato) */
+.kfg-vehicle-marker { background: none; border: none; }
+.kfg-vehicle-glyph {
+    display: block;
+    font-size: 15px;
+    line-height: 20px;
+    text-align: center;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, .65));
+}
+
+/* Szelesvasznu monitorok: a fo sav kihasznalja a rendelkezesre allo szelesseget */
+@media (min-width: 1440px) {
+    .kfg-main { max-width: 1400px; }
+}
+@media (min-width: 1920px) {
+    .kfg-main { max-width: 1760px; padding: 28px 36px; }
+}
+@media (min-width: 2560px) {
+    .kfg-main { max-width: 2240px; }
+}
