@@ -1,0 +1,51 @@
+# Kesesfigyelo (Laravel) - PostgreSQL-es valtozat (pl. OCI Always Free VM-re).
+# ONALLO fajl: nem kell hozza az alap docker-compose.yml!
+# Inditas:  docker compose -f docker-compose.pg.yml up --build -d
+#
+# A .env fajlt a hostrol mountoljuk: az APP_KEY-t az entrypoint generalja az
+# elso inditaskor, a BKK_API_KEY/GROQ_API_KEY titkok a hoston maradnak.
+# A DB_* ertekeket ez a fajl felulirja (a kornyezeti valtozo erosebb, mint
+# a .env fajl).
+# A webes :8000 portot vagy kozvetlenul nyitod meg (OCI security list/
+# iptables), vagy ele teszel egy Caddy-t (lasd docs/HOSTOLAS-OCI.md).
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-kesesfigyelo}
+      POSTGRES_USER: ${PG_USERNAME:-kfg}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD kotelezo a .env-ben}
+    volumes:
+      - kfg-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      BKK_API_KEY: ${BKK_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      NTFY_TOPIC: ${NTFY_TOPIC:-kesesfigyelo}
+      DIGEST_MAIL_TO: ${DIGEST_MAIL_TO:-}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${PG_DATABASE:-kesesfigyelo}
+      DB_USERNAME: ${PG_USERNAME:-kfg}
+      DB_PASSWORD: ${PG_PASSWORD:?PG_PASSWORD kotelezo a .env-ben}
+    volumes:
+      - ./.env:/app/.env   # APP_KEY + titkok a hoston; az entrypoint irhatja
+    restart: unless-stopped
+
+volumes:
+  kfg-pgdata:

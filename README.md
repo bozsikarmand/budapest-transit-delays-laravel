@@ -127,6 +127,8 @@ nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
   és a port során javított pontok (APEX-verzió gyengeségei).
 - `docs/adatbazis-sema.md` – a séma dokumentációja (táblázat).
 - `docs/TELEPITES.md` – telepítés nulláról (helyi + konténer + PostgreSQL).
+- `docs/HOSTOLAS-OCI.md` – ingyenes 24/7 hosztolás OCI Always Free VM-en,
+  PostgreSQL-lel (docker-compose.pg.yml).
 - `docs/TERV-egyoldalas.md` – egyoldalas projektterv.
 - `docs/FEJLESZTESI-IRANYOK.md` – ami szándékosan kimaradt, és hogyan tovább.
 

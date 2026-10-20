@@ -208,3 +208,11 @@ Ezek tudatos eltérések az Oracle-verziótól – a mutatók definíciója azon
 7. **In-app Web Push**: az APEX-verzió tervezett VAPID-megoldása itt készült
    el külső függőség nélkül (RFC 8030 VAPID + RFC 8291 aesgcm, kézi
    implementáció, tesztelve visszafejtéssel) – lásd WebPushService.
+8. **PostgreSQL-kompatibilitás**: az aggregált oszlopok decimal(12,6) típusúak
+   (a PG `round(double, int)`-je nem létezik, a numeric-é igen), a két
+   `substr()`-es helyet PHP-oldali feldolgozás váltotta (a timestamp/date
+   SQLite-on string, PG-n natív típus), és a `serve --no-reload` kell, mert a
+   Laravel dev-szerver a `.env` jelenlétekor kiszűri a környezeti változókat
+   (eltűnne a konténerből a `DB_CONNECTION=pgsql`). PG-s stack:
+   `docker-compose.pg.yml` + `docs/HOSTOLAS-OCI.md` (OCI Always Free VM,
+   validálva).
