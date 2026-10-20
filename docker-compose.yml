@@ -1,4 +1,4 @@
-# Kesesfigyelo (Laravel) - egy kontenerben: webszerver + utemezo.
+# Kesesfigyelo (Laravel) - egy kontenerben: webszerver + utemezo + worker.
 # Inditas:  docker compose up --build
 # (a BKK_API_KEY-t a .env-ben vagy itt kornyezeti valtozokent add meg)
 services:

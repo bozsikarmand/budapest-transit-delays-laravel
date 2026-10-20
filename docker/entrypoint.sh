@@ -10,4 +10,5 @@ touch database/database.sqlite
 php artisan migrate --force --seed
 
 php artisan serve --host=0.0.0.0 --port=8000 &
+(while true; do php artisan queue:work --queue=kfg --sleep=3 --tries=3 --max-jobs=500; sleep 2; done) &
 exec php artisan schedule:work

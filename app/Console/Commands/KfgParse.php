@@ -12,7 +12,8 @@ use Illuminate\Console\Command;
 class KfgParse extends Command
 {
     protected $signature = 'kfg:parse {--limit=100 : Egyszerre feldolgozott nyers sorok szama}
-                           {--reparse= : Egy ERROR statuszu nyers sor ujrafeldolgozasa (raw_id)}';
+                           {--reparse= : Egy ERROR statuszu nyers sor ujrafeldolgozasa (raw_id)}
+                           {--queue : A feldolgozas a kfg queue-ba kerul (queue:work dolgozza fel)}';
 
     protected $description = 'Nyers GTFS-RT payloadok dekodolasa a feldolgozott tablakra';
 
@@ -21,6 +22,17 @@ class KfgParse extends Command
         if ($rawId = $this->option('reparse')) {
             $parser->reparse((int) $rawId);
             $this->info("Ujrafeldolgozva: {$rawId}");
+
+            return self::SUCCESS;
+        }
+
+        if ($this->option('queue')) {
+            $n = $parser->dispatchPending((int) $this->option('limit'));
+            if ($n > 0) {
+                $this->info("{$n} nyers sor a queue-ba kerult (kfg).");
+            } else {
+                $this->info('Nincs feldolgozando nyers sor.');
+            }
 
             return self::SUCCESS;
         }

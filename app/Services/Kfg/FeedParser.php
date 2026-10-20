@@ -2,6 +2,7 @@
 
 namespace App\Services\Kfg;
 
+use App\Jobs\ParseRawJob;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,6 +44,27 @@ class FeedParser
 
         foreach ($ids as $id) {
             $this->parseOne($id);
+        }
+
+        return $ids->count();
+    }
+
+    /**
+     * A feldolgozatlan sorok queue-ba dobja (egy sor = egy job).
+     * A QUEUE_CONNECTION=sync alapertelmezesnel azonnal, sorban fut -
+     * a parhuzamos feldolgozashoz database/redis connection + queue:work kell.
+     */
+    public function dispatchPending(int $limit = 100): int
+    {
+        $ids = DB::table('kfg_rt_raw')
+            ->where('parse_status', 'NEW')
+            ->where('feed_type', '<>', BkkFetcher::FEED_GTFS_ZIP)
+            ->orderBy('raw_id')
+            ->limit($limit)
+            ->pluck('raw_id');
+
+        foreach ($ids as $id) {
+            ParseRawJob::dispatch($id)->onQueue('kfg');
         }
 
         return $ids->count();
