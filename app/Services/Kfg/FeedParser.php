@@ -88,7 +88,9 @@ class FeedParser
             // Tranzakcio: hiba eseten az egesz parse visszagurul (nincs feladat),
             // mint az Oracle-verzioban (rollback + ERROR statusz)
             DB::transaction(function () use ($raw, $rawId) {
-                $feed = $this->decoder->decodeFeed($raw->payload);
+                // PostgreSQL bytea eroforras-streamkent jon vissza (pgsql driver)
+                $payload = is_resource($raw->payload) ? stream_get_contents($raw->payload) : $raw->payload;
+                $feed = $this->decoder->decodeFeed($payload);
                 $nowEpoch = $feed['header']['timestamp'] ?? time();
 
                 // A feedben szereplo osszes trip_id osszegyujtese a lookup betoltesehez
