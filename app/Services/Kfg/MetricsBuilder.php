@@ -2,8 +2,10 @@
 
 namespace App\Services\Kfg;
 
+use App\Mail\DigestMail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Aggregalt elemzesi mutatok epitese (Oracle: kfg_metrics csomag portja).
@@ -24,7 +26,28 @@ class MetricsBuilder
     /** Riasztas: az orai >5 perc arany +20 szazalekponttal rosszabb a napi atlagnal */
     public const ALERT_PCT_DELTA = 20.0;
 
-    public function __construct(private NtfyNotifier $notify) {}
+    public function __construct(
+        private NtfyNotifier $notify,
+        private WebPushService $webPush,
+    ) {}
+
+    /**
+     * Ertesites minden csatornan (ntfy + in-app Web Push).
+     * Egyik sem kritikus: a hivasok sosem dobnak.
+     */
+    private function notifyAll(string $title, string $message): void
+    {
+        try {
+            $this->notify->send($title, $message);
+        } catch (\Throwable) {
+            // az ertesites nem viheti el a riasztast/digestet
+        }
+        try {
+            $this->webPush->sendToAll($title, $message);
+        } catch (\Throwable) {
+            // az ertesites nem viheti el a riasztast/digestet
+        }
+    }
 
     // ------------------------------------------------------------------
     // Kozos segédek
@@ -741,15 +764,11 @@ class MetricsBuilder
             $kulcs = $r->route_id.'-'.$r->ora;
             if (! isset($elott[$kulcs])) {
                 $short = DB::table('kfg_st_route')->where('route_id', $r->route_id)->value('route_short_name') ?? $r->route_id;
-                try {
-                    $this->notify->send(
-                        'Késésfigyelő: riasztás',
-                        "{$short} vonal, {$r->ora}. óra: >5 perc késés "
-                        .round($r->hourly_pct_gt5).'% (átlag '.round($r->daily_pct_gt5).'%)'
-                    );
-                } catch (\Throwable) {
-                    // az ertesites nem kritikus
-                }
+                $this->notifyAll(
+                    'Késésfigyelő: riasztás',
+                    "{$short} vonal, {$r->ora}. óra: >5 perc késés "
+                    .round($r->hourly_pct_gt5).'% (átlag '.round($r->daily_pct_gt5).'%)'
+                );
             }
         }
     }
@@ -800,6 +819,233 @@ class MetricsBuilder
                 'days_used' => $days->count(),
                 'computed_at' => now()->utc(),
             ]);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 9b. Kovetesi szabalytalansag ELFOREJELZESE (a kovetkezo 2x15 perc):
+    //     az utolso 2 ora CV-ertekeinek linearis extrapolacioja iranyonkent.
+    //     cv(t) = meredekseg * t + metszes; varhato extra varakozas =
+    //     (H/2) * cv^2 az utolso atlag-kovetes H-val. Min. 3 ablak kell.
+    // ------------------------------------------------------------------
+    public function buildHeadwayPrediction(?string $nap = null): void
+    {
+        $nap ??= self::todayBp();
+        $now = now()->utc();
+
+        DB::table('kfg_pred_headway')->where('nap', $nap)->delete();
+        $chosen = self::chosenRouteIds();
+        if ($chosen === []) {
+            return;
+        }
+
+        $from = $now->copy()->subHours(2)->format('Y-m-d H:i:s');
+        $rows = DB::table('kfg_agg_headway')
+            ->where('nap', $nap)
+            ->whereIn('route_id', $chosen)
+            ->whereNotNull('cv')
+            ->where('slot', '>=', $from)
+            ->where('slot', '<=', $now->format('Y-m-d H:i:s'))
+            ->orderBy('slot')
+            ->get(['route_id', 'direction_id', 'slot', 'cv', 'headway_avg_s']);
+
+        $groups = [];
+        foreach ($rows as $r) {
+            $groups[$r->route_id.'|'.$r->direction_id][] = $r;
+        }
+
+        $insertRows = [];
+        foreach ($groups as $group) {
+            if (count($group) < 3) {
+                continue; // trendhez keves pont
+            }
+            $x = [];
+            $y = [];
+            $avgH = 0.0;
+            foreach ($group as $i => $r) {
+                $x[] = $i;
+                $y[] = (float) $r->cv;
+                $avgH += (float) $r->headway_avg_s;
+            }
+            $avgH /= count($group);
+            [$slope, $intercept] = self::linFit($x, $y);
+            $lastSlot = Carbon::parse(end($group)->slot, 'UTC');
+
+            // a kovetkezo ket 15 perces ablak
+            foreach ([1, 2] as $step) {
+                $cvVar = max($intercept + $slope * (count($group) - 1 + $step), 0.0);
+                $insertRows[] = [
+                    'route_id' => $group[0]->route_id,
+                    'nap' => $nap,
+                    'pred_slot' => $lastSlot->copy()->addMinutes(15 * $step)->format('Y-m-d H:i:s'),
+                    'direction_id' => (int) $group[0]->direction_id,
+                    'vart_cv' => round($cvVar, 3),
+                    'vart_extra_wait_s' => round($avgH / 2 * $cvVar ** 2, 1),
+                    'slots_used' => count($group),
+                    'computed_at' => $now->format('Y-m-d H:i:s'),
+                ];
+            }
+        }
+
+        foreach (array_chunk($insertRows, 200) as $chunk) {
+            DB::table('kfg_pred_headway')->insertOrIgnore($chunk);
+        }
+    }
+
+    /**
+     * Legkisebb negyzetek linearis illesztese.
+     *
+     * @return array{0: float, 1: float} (meredekseg, metszespont)
+     */
+    public static function linFit(array $x, array $y): array
+    {
+        $n = count($x);
+        $sumX = array_sum($x);
+        $sumY = array_sum($y);
+        $sumXY = 0.0;
+        $sumXX = 0.0;
+        for ($i = 0; $i < $n; $i++) {
+            $sumXY += $x[$i] * $y[$i];
+            $sumXX += $x[$i] ** 2;
+        }
+        $denom = $n * $sumXX - $sumX ** 2;
+        if ($denom == 0.0) {
+            return [0.0, $sumY / $n];
+        }
+        $slope = ($n * $sumXY - $sumX * $sumY) / $denom;
+
+        return [$slope, ($sumY - $slope * $sumX) / $n];
+    }
+
+    // ------------------------------------------------------------------
+    // 9c. Megalloszintu ELFOREJELZESE a kovetkezo orara:
+    //     az utolso ket ora sulyozott atlag-kesese + konfidencia-intervallum
+    //     a FUTAR becslesi hibajabol (kfg_agg_forecast med_abs_err_s).
+    // ------------------------------------------------------------------
+    public function buildStopPrediction(?string $nap = null, ?int $aktOra = null): void
+    {
+        $nap ??= self::todayBp();
+        $aktOra ??= (int) now()->setTimezone('Europe/Budapest')->format('H');
+        $kovOra = $aktOra + 1;
+        if ($kovOra > 23) {
+            return;
+        }
+
+        DB::table('kfg_pred_stop')
+            ->where('nap', $nap)->where('pred_ora', $kovOra)->delete();
+        $chosen = self::chosenRouteIds();
+        if ($chosen === []) {
+            return;
+        }
+
+        // Vonali atlagos becslesi hiba (mai nap) - az intervallum fele
+        $hiba = DB::table('kfg_agg_forecast')
+            ->where('nap', $nap)
+            ->whereIn('route_id', $chosen)
+            ->avg('med_abs_err_s');
+        $hiba = $hiba !== null ? (float) $hiba : 120.0; // nincs elozmeny: 2 perc
+        $hiba = max($hiba, 30.0);
+
+        $rows = DB::table('kfg_agg_stop_hour')
+            ->where('nap', $nap)
+            ->whereIn('route_id', $chosen)
+            ->whereIn('ora', [$aktOra - 1, $aktOra])
+            ->whereNotNull('avg_keses_s')
+            ->get(['route_id', 'stop_id', 'ora', 'avg_keses_s', 'obs_count']);
+
+        $groups = [];
+        foreach ($rows as $r) {
+            if ((int) $r->ora === $aktOra - 1 && $aktOra === 0) {
+                continue; // 0 ora: tegnap esti sor nem ide tartozik
+            }
+            $g = $groups[$r->route_id.'|'.$r->stop_id] ??= ['sum' => 0.0, 'obs' => 0];
+            $g['sum'] += (float) $r->avg_keses_s * $r->obs_count;
+            $g['obs'] += $r->obs_count;
+            $groups[$r->route_id.'|'.$r->stop_id] = $g;
+        }
+
+        $insertRows = [];
+        foreach ($groups as $key => $g) {
+            if ($g['obs'] < 5) {
+                continue; // tul keves adat az elorejelzeshez
+            }
+            $vart = $g['sum'] / $g['obs'];
+            [$routeId, $stopId] = explode('|', $key);
+            $insertRows[] = [
+                'route_id' => $routeId,
+                'stop_id' => $stopId,
+                'nap' => $nap,
+                'pred_ora' => $kovOra,
+                'vart_keses_s' => round($vart, 1),
+                'also_s' => round($vart - $hiba, 1),
+                'felso_s' => round($vart + $hiba, 1),
+                'obs_count' => $g['obs'],
+                'computed_at' => now()->utc()->format('Y-m-d H:i:s'),
+            ];
+        }
+
+        foreach (array_chunk($insertRows, 200) as $chunk) {
+            DB::table('kfg_pred_stop')->insertOrIgnore($chunk);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 9d. Alerts OK-ELEMZESE: a kivalasztott vonalainkat erinto BKK zavarok
+    //     orai >5 perc aranya vs. az adott ora eddigi napokbeli atlaga.
+    //     (A riasztas-push-hoz kepest ez a visszamero, ok-elemzo nezet.)
+    // ------------------------------------------------------------------
+    public function buildAlertImpact(?string $nap = null): void
+    {
+        $nap ??= self::todayBp();
+        [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
+
+        // Az adott ora eddigi atlagai (vonal+ora, mas napokon)
+        $atlagok = DB::table('kfg_agg_route_hour')
+            ->whereIn('route_id', self::chosenRouteIds())
+            ->where('nap', '<', $nap)
+            ->selectRaw('route_id, ora, avg(pct_dep_gt5) as atlag')
+            ->groupBy('route_id', 'ora')
+            ->get()
+            ->mapWithKeys(fn ($r) => [$r->route_id.'|'.$r->ora => (float) $r->atlag])
+            ->all();
+
+        $alerts = DB::table('kfg_rt_alert as al')
+            ->join('kfg_rt_alert_entity as ae', 'ae.alert_row_id', '=', 'al.alert_row_id')
+            ->where('ae.affects_chosen', true)
+            ->whereNotNull('ae.route_id')
+            ->where('al.observed_at', '>=', $dayStart)
+            ->where('al.observed_at', '<', $dayEnd)
+            ->select(['al.alert_row_id', 'ae.route_id', 'al.observed_at'])
+            ->cursor();
+
+        foreach ($alerts as $a) {
+            $bp = Carbon::parse($a->observed_at, 'UTC')->setTimezone('Europe/Budapest');
+            if ($bp->toDateString() !== $nap) {
+                continue;
+            }
+            $ora = (int) $bp->format('H');
+
+            $zavaros = DB::table('kfg_agg_route_hour')
+                ->where('route_id', $a->route_id)
+                ->where('nap', $nap)
+                ->where('ora', $ora)
+                ->value('pct_dep_gt5');
+
+            $atlag = $atlagok[$a->route_id.'|'.$ora] ?? null;
+
+            DB::table('kfg_alert_impact')->updateOrInsert(
+                ['alert_row_id' => $a->alert_row_id, 'route_id' => $a->route_id],
+                [
+                    'nap' => $nap,
+                    'ora' => $ora,
+                    'pct_gt5_zavaros_ora' => $zavaros,
+                    'pct_gt5_atlag' => $atlag !== null ? round($atlag, 1) : null,
+                    'kulonbseg_pct' => $zavaros !== null && $atlag !== null
+                        ? round((float) $zavaros - $atlag, 1)
+                        : null,
+                    'computed_at' => now()->utc()->format('Y-m-d H:i:s'),
+                ]
+            );
         }
     }
 
@@ -864,10 +1110,27 @@ class MetricsBuilder
             'szoveg' => $szoveg,
         ]);
 
-        try {
-            $this->notify->send('Kesesfigyelo napi osszefoglalo', $szoveg);
-        } catch (\Throwable) {
-            // a push hiba nem viheti el a digestet
+        $this->notifyAll('Kesesfigyelo napi osszefoglalo', $szoveg);
+
+        // E-mail (opcionalis: DIGEST_MAIL_TO beallitas mellett kuldjuk)
+        $emailTo = env('DIGEST_MAIL_TO')
+            ?: DB::table('kfg_config')->where('key', 'DIGEST_MAIL_TO')->value('value');
+        if ($emailTo) {
+            try {
+                Mail::to($emailTo)->send(new DigestMail(
+                    $nap,
+                    $atlag,
+                    $legjobb->route_short_name,
+                    $legjobbPerc,
+                    $legrosszabb->route_short_name,
+                    $legrosszabbPerc,
+                    $hianyzo,
+                    $riasztas,
+                    $szoveg
+                ));
+            } catch (\Throwable) {
+                // az e-mail hiba nem viheti el a digestet
+            }
         }
     }
 
@@ -925,6 +1188,9 @@ class MetricsBuilder
         $this->buildForecast();
         $this->buildAlerts();
         $this->buildPrediction(); // az eredetiben nem volt utemezve - itt bekotve
+        $this->buildAlertImpact();   // a BKK zavarok ok-elemzese
+        $this->buildHeadwayPrediction(); // kovetesi szabalytalansag elorejelzese
+        $this->buildStopPrediction();    // megalloszintu elorejelzes intervallummal
         $this->purgeOldData();
     }
 }

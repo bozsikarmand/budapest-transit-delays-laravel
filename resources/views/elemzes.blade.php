@@ -68,6 +68,15 @@
     caption="A BKK zavar-feedjei alapján azon órákat, amikor a kiválasztott vonalainkat érintő forgalmi zavart jelzett a rendszer, összevetettük a zavar nélküli órákkal - hogy látszik, mennyit ront a pontosságon egy bejelentett zavar."
 />
 
+<x-table
+    title="Zavarok ok-elemzése: melyik zavarnál romlott el a pontosság?"
+    :headers="['Nap', 'Óra', 'Vonal', 'Zavar', 'Zavaros óra >5 perc (%)', 'Az óra átlaga (%)', 'Eltérés (pont)']"
+    :rows="collect($zavarOk)->map(fn($r) => [$r->nap, $r->ora, $r->vonal, \Illuminate\Support\Str::limit($r->zavar, 60), $r->zavaros_ora_pct, $r->atlag_pct, $r->elteres_pct])"
+    :numeric-cols="[1, 4, 5, 6]"
+    export="zavar-ok"
+    caption="A táblázat visszaméri a konkrét zavarokat: a zavart tartalmazó óra >5 perces késésarányát összevetjük ugyanannak az órának az eddigi napokbeli átlagával. A pozitív eltérés azt mutatja, hogy az adott zavar valóban romlást okozott (nem puszta egybeesés)."
+/>
+
 <x-chart
     id="headway-chart" type="line" legend
     title="4-6 villamos - követési szabálytalanság (CV)"

@@ -40,6 +40,8 @@ class RouteDetailController extends Controller
             'tegnapData' => $mtHours->map(fn ($h) => $teMap[$h] ?? null),
             'megallok' => $routeId ? $q->routeStopDay($routeId) : [],
             'headway' => $routeId ? $q->routeHeadway($routeId) : [],
+            'headwayPred' => $routeId ? $q->routeHeadwayPrediction($routeId) : [],
+            'stopPred' => $routeId ? $q->routeStopPrediction($routeId) : [],
         ]);
     }
 }

@@ -26,6 +26,7 @@ class AnalysisController extends Controller
             'elorejelzes' => $q->predictions(),
             'idojaras' => $q->weatherImpact(),
             'zavarok' => $q->alertCorrelation(),
+            'zavarOk' => $q->alertImpactList(),
             'headwayCv' => $q->headwayCvToday('4-6'),
             'hianyzo' => $q->missingToday(),
             'napok' => $q->routeScoresByDay(2),

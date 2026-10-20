@@ -31,6 +31,9 @@ class KfgBuildMetrics extends Command
             $metrics->buildRouteDay($nap);
             $metrics->buildForecast($nap);
             $metrics->buildAlerts($nap);
+            $metrics->buildAlertImpact($nap);
+            $metrics->buildHeadwayPrediction($nap);
+            $metrics->buildStopPrediction($nap);
             $this->info("Ujraepitve: {$nap}");
         } else {
             $metrics->buildAll();

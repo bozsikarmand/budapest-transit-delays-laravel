@@ -59,4 +59,20 @@
     :numeric-cols="[1, 2, 3, 4]"
     caption="A táblázat a kiválasztott vonalon mért járműkövetést mutatja - a CV minél magasabb, annál jobban összetorlódnak a járművek, és a „plusz várakozás" az utast ezen felül érő többletmásodperc (sűrű vonalakon ez a fontosabb szám, mint a menetrendi késés)."
 />
+
+<x-table
+    title="Követési előrejelzés (a következő 2×15 perc)"
+    :headers="['Várható időablak', 'Irány', 'Várható CV', 'Várható plusz várakozás (mp)', 'A trend alapjául szolgáló ablakok']"
+    :rows="collect($headwayPred)->map(fn($p) => [$p->ablak, $p->direction_id, $p->vart_cv, $p->vart_plusz_varakozas_s, $p->slots_used])"
+    :numeric-cols="[1, 2, 3, 4]"
+    caption="Az utolsó 2 óra követési szabálytalanságának (CV) trendjéből extrapoláljuk a következő két negyedórát - a „várható CV" a felszállási torlodás mértékét jelzi előre. Minél több ablak áll rendelkezésre, annál biztosabb a trend."
+/>
+
+<x-table
+    title="Megállónkénti késés-előrejelzés a következő órára"
+    :headers="['Megálló', 'Óra', 'Várható késés (perc)', 'Intervallum alsó (perc)', 'Intervallum felső (perc)', 'Megfigyelések']"
+    :rows="collect($stopPred)->map(fn($p) => [$p->megallo, $p->pred_ora, $p->vart_keses_perc, $p->also_perc, $p->felso_perc, $p->megfigyelesek])"
+    :numeric-cols="[1, 2, 3, 4, 5]"
+    caption="Az utolsó két óra megállónkénti késéséből becsüljük a következő órát; az intervallum szélessége a FUTÁR-becslés eddigi hibájából adódik (minél pontosabb volt a becslés, annál szűkebb a sáv)."
+/>
 @endsection

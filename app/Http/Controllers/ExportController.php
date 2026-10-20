@@ -44,6 +44,16 @@ class ExportController extends Controller
                 ['Óra típusa', 'Átlagos >5 perc (%)', 'Óra-megfigyelések'],
                 fn () => array_map(fn ($r) => [$r->allapot, $r->atlag_gt5_pct, $r->ora_megfigyelesek], $q->alertCorrelation()),
             ],
+            'zavar-ok' => [
+                'kesesfigyelo_zavar_ok_elemzes.csv',
+                ['Nap', 'Óra', 'Vonal', 'Zavar', 'Zavaros óra >5 perc (%)', 'Az óra átlaga (%)', 'Eltérés (pont)'],
+                fn () => array_map(fn ($r) => [$r->nap, $r->ora, $r->vonal, $r->zavar, $r->zavaros_ora_pct, $r->atlag_pct, $r->elteres_pct], $q->alertImpactList(500)),
+            ],
+            'megallo-elorejelzes' => [
+                'kesesfigyelo_megallo_elorejelzes.csv',
+                ['Vonal (részlet)', 'Megálló', 'Óra', 'Várható késés (perc)', 'Intervallum alsó (perc)', 'Intervallum felső (perc)', 'Megfigyelések'],
+                fn () => array_map(fn ($r) => [$r->route_id, $r->megallo, $r->pred_ora, $r->vart_keses_perc, $r->also_perc, $r->felso_perc, $r->megfigyelesek], $q->allStopPredictions()),
+            ],
             'hianyzo' => [
                 'kesesfigyelo_hianyzo_jaratok.csv',
                 ['Vonal', 'Óra', 'Tervezett', 'Megfigyelt', 'Hiányzik'],

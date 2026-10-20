@@ -268,6 +268,62 @@ class ReportQueries
         })->all();
     }
 
+    /** Kovetesi szabalytalansag ELOREJELZESE (kovetkezo 2x15 perc, iranyonkent). */
+    public function routeHeadwayPrediction(string $routeId): array
+    {
+        $rows = DB::table('kfg_pred_headway as p')
+            ->where('p.route_id', $routeId)
+            ->where('p.nap', MetricsBuilder::todayBp())
+            ->orderBy('p.pred_slot')
+            ->get([
+                'p.pred_slot', 'p.direction_id',
+                DB::raw('round(p.vart_cv, 2) as vart_cv'),
+                DB::raw('round(p.vart_extra_wait_s) as vart_plusz_varakozas_s'),
+                'p.slots_used',
+            ]);
+
+        return $rows->map(function ($r) {
+            $r->ablak = Carbon::parse($r->pred_slot, 'UTC')->setTimezone('Europe/Budapest')->format('H:i');
+
+            return $r;
+        })->all();
+    }
+
+    /** Megalloszintu ELOREJELZESE a kovetkezo orara (legrosszabb 30). */
+    public function routeStopPrediction(string $routeId): array
+    {
+        return DB::table('kfg_pred_stop as p')
+            ->join('kfg_st_stop as st', 'st.stop_id', '=', 'p.stop_id')
+            ->where('p.route_id', $routeId)
+            ->where('p.nap', MetricsBuilder::todayBp())
+            ->orderByDesc('p.vart_keses_s')
+            ->limit(30)
+            ->get([
+                'st.stop_name as megallo', 'p.pred_ora',
+                DB::raw('round(p.vart_keses_s/60, 1) as vart_keses_perc'),
+                DB::raw('round(p.also_s/60, 1) as also_perc'),
+                DB::raw('round(p.felso_s/60, 1) as felso_perc'),
+                'p.obs_count as megfigyelesek',
+            ])->all();
+    }
+
+    /** Megalloszintu elorejelzes MINDEN vonalra (CSV-export). */
+    public function allStopPredictions(int $limit = 1000): array
+    {
+        return DB::table('kfg_pred_stop as p')
+            ->join('kfg_st_stop as st', 'st.stop_id', '=', 'p.stop_id')
+            ->where('p.nap', MetricsBuilder::todayBp())
+            ->orderByDesc('p.vart_keses_s')
+            ->limit($limit)
+            ->get([
+                'p.route_id', 'st.stop_name as megallo', 'p.pred_ora',
+                DB::raw('round(p.vart_keses_s/60, 1) as vart_keses_perc'),
+                DB::raw('round(p.also_s/60, 1) as also_perc'),
+                DB::raw('round(p.felso_s/60, 1) as felso_perc'),
+                'p.obs_count as megfigyelesek',
+            ])->all();
+    }
+
     // ==================================================================
     // 5. oldal - Terkep
     // ==================================================================
@@ -470,6 +526,27 @@ class ReportQueries
         return $result;
     }
 
+    /**
+     * Alerts OK-ELEMZESE (zavarok visszamero hatasa):
+     * zavaros ora >5 perc aranya vs. az adott ora eddigi atlaga.
+     * A legfrissebb 20 sor, a zavar szovegevel egyutt.
+     */
+    public function alertImpactList(int $limit = 20): array
+    {
+        return DB::table('kfg_alert_impact as i')
+            ->join('kfg_rt_alert as al', 'al.alert_row_id', '=', 'i.alert_row_id')
+            ->join('kfg_st_route as r', 'r.route_id', '=', 'i.route_id')
+            ->orderByDesc('i.impact_id')
+            ->limit($limit)
+            ->get([
+                'i.nap', 'i.ora', 'r.route_short_name as vonal',
+                'al.header_text as zavar',
+                DB::raw('round(i.pct_gt5_zavaros_ora) as zavaros_ora_pct'),
+                DB::raw('round(i.pct_gt5_atlag) as atlag_pct'),
+                DB::raw('round(i.kulonbseg_pct) as elteres_pct'),
+            ])->all();
+    }
+
     /** 4-6 kovetesi szabalytalansag (CV) ma, 15 perces ablakonkent. */
     public function headwayCvToday(string $shortName = '4-6'): array
     {
@@ -583,21 +660,38 @@ class ReportQueries
     // ==================================================================
 
     /** Vonalankenti napi pontszam (naptar); css: kfg-jol/kozepes/rossz. */
-    public function calendarScores(): array
+    public function calendarScores(int $maxDays = 30): array
     {
+        $from = Carbon::parse(MetricsBuilder::todayBp())->subDays($maxDays - 1)->toDateString();
+
         $rows = DB::table('kfg_agg_route_day as d')
             ->join('kfg_st_route as r', 'r.route_id', '=', 'd.route_id')
             ->whereIn('d.route_id', MetricsBuilder::chosenRouteIds())
+            ->where('d.nap', '>=', $from)
             ->orderBy('d.nap')
-            ->get(['d.nap', 'r.route_short_name as vonal', 'd.score']);
+            ->get(['d.nap', 'r.route_short_name as vonal', 'd.score', 'd.obs_count']);
 
         return $rows->map(fn ($r) => (object) [
             'nap' => $r->nap,
             'vonal' => $r->vonal,
             'score' => $r->score,
-            'title' => $r->vonal.': '.$r->score.' pont',
+            'title' => $r->vonal.': '.$r->score.' pont · '.$r->obs_count.' megfigyelés',
             'css_class' => $r->score >= 90 ? 'kfg-jol' : ($r->score >= 70 ? 'kfg-kozepes' : 'kfg-rossz'),
         ])->all();
+    }
+
+    /** Hálózati átlagpontszám napok szerint (a naptár összesítő sora). */
+    public function calendarNetworkAvg(int $maxDays = 30): array
+    {
+        $from = Carbon::parse(MetricsBuilder::todayBp())->subDays($maxDays - 1)->toDateString();
+
+        return DB::table('kfg_agg_route_day as d')
+            ->whereIn('d.route_id', MetricsBuilder::chosenRouteIds())
+            ->where('d.nap', '>=', $from)
+            ->groupBy('d.nap')
+            ->orderBy('d.nap')
+            ->get(['d.nap', DB::raw('round(avg(d.score), 1) as atlag')])
+            ->all();
     }
 
     // ==================================================================
