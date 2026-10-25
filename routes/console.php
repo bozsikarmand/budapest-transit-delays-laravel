@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 // Percenkenti RT gyujtes (TU + VP; Alerts minden 5. percben) - KFG_FETCH_RT
+// A gyujtes egyben kikapcsolhato (KFG_GYUJTES_ENABLED=false az .env-ben):
+// ilyenkor az app tovabb el, az adatok megorzodnek, csak nem fut uj gyujtes.
+$kfgGyujtes = env('KFG_GYUJTES_ENABLED', true);
+
+if ($kfgGyujtes) {
 Schedule::command('kfg:fetch-rt')->everyMinute()->withoutOverlapping();
 
 // Percenkenti feldolgozas (a fetch utan, az eredetiben :30 mp-kor) - KFG_PARSE_RT
@@ -36,3 +41,4 @@ Schedule::command('kfg:probe-apis')->everyFifteenMinutes();
 
 // Napi osszefoglalo reggel 06:45 (budapesti ido) - KFG_DIGEST
 Schedule::command('kfg:digest')->dailyAt('06:45')->timezone('Europe/Budapest');
+}
