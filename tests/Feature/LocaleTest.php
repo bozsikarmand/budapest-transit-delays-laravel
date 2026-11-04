@@ -49,6 +49,20 @@ class LocaleTest extends TestCase
         $this->get('/nyelv/de')->assertNotFound();
     }
 
+    public function test_ai_hiba_uzenet_angolul(): void
+    {
+        // Groq-kulcs nelkul az AI-visszates angolul is azonnali (hiba-JSON)
+        $this->get('/nyelv/en');
+
+        $response = $this->postJson('/api/ai/chat', ['message' => 'test']);
+
+        $response->assertOk();
+        $this->assertStringContainsString(
+            'Groq API key',
+            $response->json('reply'),
+        );
+    }
+
     /**
      * Regresszio: a locale valodi kulon keresben is megmarad. File session
      * driverrel szimulaljuk az elest (a tesztkornyezet in-memory sessionje

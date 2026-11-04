@@ -98,14 +98,14 @@ PROMPT;
             if (! $response->ok()) {
                 Log::warning('Groq hiba', ['status' => $response->status()]);
 
-                return response()->json(['reply' => 'Az AI-szolgáltatás most nem elérhető (HTTP '.$response->status().'). Próbáld később!'], 200);
+                return response()->json(['reply' => __('Az AI-szolgáltatás most nem elérhető (HTTP :status). Próbáld később!', ['status' => $response->status()])], 200);
             }
 
             return response()->json([
-                'reply' => $response->json('choices.0.message.content') ?? 'Nem érkezett válasz.',
+                'reply' => $response->json('choices.0.message.content') ?? __('Nem érkezett válasz.'),
             ]);
         } catch (\Throwable $e) {
-            return response()->json(['reply' => 'Hálózati hiba az AI-hívás közben.'], 200);
+            return response()->json(['reply' => __('Hálózati hiba az AI-hívás közben.')], 200);
         }
     }
 }

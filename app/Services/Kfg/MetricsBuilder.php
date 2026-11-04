@@ -849,9 +849,13 @@ class MetricsBuilder
             if (! isset($elott[$kulcs])) {
                 $short = DB::table('kfg_st_route')->where('route_id', $r->route_id)->value('route_short_name') ?? $r->route_id;
                 $this->notifyAll(
-                    'Késésfigyelő: riasztás',
-                    "{$short} vonal, {$r->ora}. óra: >5 perc késés "
-                    .round($r->hourly_pct_gt5).'% (átlag '.round($r->daily_pct_gt5).'%)'
+                    __('Késésfigyelő: riasztás'),
+                    __(':vonal vonal, :ora. óra: >5 perc késés :szazalek% (átlag :atlag%)', [
+                        'vonal' => $short,
+                        'ora' => $r->ora,
+                        'szazalek' => round($r->hourly_pct_gt5),
+                        'atlag' => round($r->daily_pct_gt5),
+                    ])
                 );
             }
         }
@@ -1194,7 +1198,7 @@ class MetricsBuilder
             'szoveg' => $szoveg,
         ]);
 
-        $this->notifyAll('Kesesfigyelo napi osszefoglalo', $szoveg);
+        $this->notifyAll(__('Késésfigyelő: napi összefoglaló'), $szoveg);
 
         // E-mail (opcionalis: DIGEST_MAIL_TO beallitas mellett kuldjuk)
         $emailTo = env('DIGEST_MAIL_TO')

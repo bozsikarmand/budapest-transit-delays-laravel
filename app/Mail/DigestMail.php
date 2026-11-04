@@ -24,7 +24,7 @@ class DigestMail extends Mailable
 
     public function build(): static
     {
-        return $this->subject("Késésfigyelő napi összefoglaló – {$this->nap}")
+        return $this->subject(__('Késésfigyelő – napi összefoglaló (:nap)', ['nap' => $this->nap]))
             ->text('mail.digest');
     }
 }

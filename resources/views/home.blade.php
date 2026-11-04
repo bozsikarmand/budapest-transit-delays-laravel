@@ -42,7 +42,16 @@
     <div class="kfg-region-body">
         @if($digest)
             <strong>{{ __('Tegnap összefoglalva') }}</strong>
-            <p style="margin:8px 0 0">{{ $digest->szoveg }}</p>
+            <p style="margin:8px 0 0">{{ __('Tegnap (:nap): átlagos medián késés :atlag perc. Legpontosabb: :legjobb (:legjobbPerc perc), legrosszabb: :legrosszabb (:legrosszabbPerc perc). Hiányzó járatok: :hianyzo, riasztások: :riasztas.', [
+                'nap' => $digest->nap,
+                'atlag' => $digest->atlag_median_perc ?? '–',
+                'legjobb' => $digest->legjobb_vonal ?? '–',
+                'legjobbPerc' => $digest->legjobb_perc ?? '–',
+                'legrosszabb' => $digest->legrosszabb_vonal ?? '–',
+                'legrosszabbPerc' => $digest->legrosszabb_perc ?? '–',
+                'hianyzo' => $digest->hianyzo_jaratok ?? '–',
+                'riasztas' => $digest->riasztasok ?? '–',
+            ]) }}</p>
         @else
             <p class="kfg-muted" style="margin:0">{{ __('Még nincs napi összefoglaló – az első a gyűjtés első teljes napja után, reggel 06:45-kor készül.') }}</p>
         @endif

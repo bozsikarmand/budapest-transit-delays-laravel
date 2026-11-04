@@ -69,7 +69,7 @@
                 return post('/api/push/subscribe', sub.toJSON()).then(function () { setState(true); });
             });
         }).catch(function (e) {
-            alert('A push-feliratkozás nem sikerült: ' + (e && e.message ? e.message : e));
+            alert(((window.KFG_I18N && window.KFG_I18N.pushFail) || 'A push-feliratkozás nem sikerült') + ': ' + (e && e.message ? e.message : e));
         });
     });
 })();

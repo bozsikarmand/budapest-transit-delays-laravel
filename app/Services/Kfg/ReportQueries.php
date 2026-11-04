@@ -685,7 +685,7 @@ class ReportQueries
             'nap' => $r->nap,
             'vonal' => $r->vonal,
             'score' => $r->score,
-            'title' => $r->vonal.': '.$r->score.' pont · '.$r->obs_count.' megfigyelés',
+            'title' => $r->vonal.': '.$r->score.' '.__('pont').' · '.$r->obs_count.' '.__('megfigyelés'),
             'css_class' => $r->score >= 90 ? 'kfg-jol' : ($r->score >= 70 ? 'kfg-kozepes' : 'kfg-rossz'),
         ])->all();
     }

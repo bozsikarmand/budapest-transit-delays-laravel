@@ -82,6 +82,7 @@ window.KFG_I18N = {
     aiNetworkError: {{ \Illuminate\Support\Js::from(__('Hálózati hiba. Próbáld újra!')) }},
     pushOn: {{ \Illuminate\Support\Js::from(__('Push bekapcsolva ✓')) }},
     pushOff: {{ \Illuminate\Support\Js::from(__('Push-értesítés itt')) }},
+    pushFail: {{ \Illuminate\Support\Js::from(__('A push-feliratkozás nem sikerült')) }},
     uptime: {
         days: {{ \Illuminate\Support\Js::from(__('nap')) }},
         hours: {{ \Illuminate\Support\Js::from(__('óra')) }},
