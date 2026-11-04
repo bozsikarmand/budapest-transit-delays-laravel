@@ -88,34 +88,34 @@ class ReportQueries
 
         return [
             [
-                'cim' => 'Átlagos medián késés ma',
-                'ertek' => ($ossz?->med_perc !== null ? $ossz->med_perc.' perc' : '–'),
-                'felirat' => 'Átlagos medián késés ma · '.($ossz?->obs ?? 0).' megfigyelés',
+                'cim' => __('Átlagos medián késés ma'),
+                'ertek' => ($ossz?->med_perc !== null ? __(':n perc', ['n' => $ossz->med_perc]) : '–'),
+                'felirat' => __('Átlagos medián késés ma · :n megfigyelés', ['n' => $ossz?->obs ?? 0]),
             ],
             [
-                'cim' => 'Legrosszabb vonal ma',
-                'ertek' => $legrosszabb ? $legrosszabb->vonal.' · '.$legrosszabb->med_perc.' perc' : '–',
-                'felirat' => $legrosszabb ? 'Legrosszabb vonal ma · '.$legrosszabb->pct5.'% járat >5 perc késés' : 'Még nincs adat',
+                'cim' => __('Legrosszabb vonal ma'),
+                'ertek' => $legrosszabb ? __(':vonal · :n perc', ['vonal' => $legrosszabb->vonal, 'n' => $legrosszabb->med_perc]) : '–',
+                'felirat' => $legrosszabb ? __('Legrosszabb vonal ma · :n% járat >5 perc késés', ['n' => $legrosszabb->pct5]) : __('Még nincs adat'),
             ],
             [
-                'cim' => 'Legjobb vonal ma',
-                'ertek' => $legjobb ? $legjobb->vonal.' · '.$legjobb->med_perc.' perc' : '–',
-                'felirat' => $legjobb ? 'Legjobb vonal ma · '.$legjobb->pct5.'% járat >5 perc késés' : 'Még nincs adat',
+                'cim' => __('Legjobb vonal ma'),
+                'ertek' => $legjobb ? __(':vonal · :n perc', ['vonal' => $legjobb->vonal, 'n' => $legjobb->med_perc]) : '–',
+                'felirat' => $legjobb ? __('Legjobb vonal ma · :n% járat >5 perc késés', ['n' => $legjobb->pct5]) : __('Még nincs adat'),
             ],
             [
-                'cim' => 'Adatgyűjtés állapota',
-                'ertek' => ($fetchPerc ?? 0).' perc',
-                'felirat' => 'Adatgyűjtés állapota · sikeres lekérdezés az elmúlt órában (perc-lefedettség)',
+                'cim' => __('Adatgyűjtés állapota'),
+                'ertek' => __(':n perc', ['n' => $fetchPerc ?? 0]),
+                'felirat' => __('Adatgyűjtés állapota · sikeres lekérdezés az elmúlt órában (perc-lefedettség)'),
             ],
             [
-                'cim' => 'Aktív járművek',
-                'ertek' => $aktivJarmuvek.' jármű',
-                'felirat' => 'Aktív járművek · a választott vonalakon, elmúlt 5 perc',
+                'cim' => __('Aktív járművek'),
+                'ertek' => __(':n jármű', ['n' => $aktivJarmuvek]),
+                'felirat' => __('Aktív járművek · a választott vonalakon, elmúlt 5 perc'),
             ],
             [
-                'cim' => 'Folyamatos rögzítés',
+                'cim' => __('Folyamatos rögzítés'),
                 'ertek' => $upt['szoveg'],
-                'felirat' => 'Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos',
+                'felirat' => __('Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos'),
                 'uptime' => $upt,
             ],
         ];
@@ -355,7 +355,7 @@ class ReportQueries
         return $rows->map(fn ($r) => [
             'id' => $r->id, 'name' => $r->name, 'lat' => (float) $r->lat, 'lon' => (float) $r->lon,
             'keses_perc' => (float) $r->keses_perc,
-            'tooltip' => $r->name.' – átlagos késés ma: '.$r->keses_perc.' perc',
+            'tooltip' => __(':nev – átlagos késés ma: :n perc', ['nev' => $r->name, 'n' => $r->keses_perc]),
         ])->values()->all();
     }
 
@@ -487,7 +487,7 @@ class ReportQueries
                 continue;
             }
             $result[] = (object) [
-                'csapadek' => $label,
+                'csapadek' => __($label),
                 'atlag_gt5_pct' => round(array_sum($values) / count($values), 1),
                 'ora_megfigyelesek' => count($values),
             ];
@@ -527,7 +527,7 @@ class ReportQueries
                 continue;
             }
             $result[] = (object) [
-                'allapot' => $label,
+                'allapot' => __($label),
                 'atlag_gt5_pct' => round(array_sum($values) / count($values), 1),
                 'ora_megfigyelesek' => count($values),
             ];
@@ -601,7 +601,7 @@ class ReportQueries
             ->get(['r.route_short_name as vonal', 'd.nap', 'd.score as pontszam']);
 
         return $rows->map(fn ($r) => (object) [
-            'vonal' => $r->vonal.($r->nap < $ma ? ' (előző nap)' : ''),
+            'vonal' => $r->vonal.($r->nap < $ma ? __(' (előző nap)') : ''),
             'pontszam' => $r->pontszam,
         ])->all();
     }
@@ -637,12 +637,12 @@ class ReportQueries
         $fmt = fn ($v, $dec = 1) => $v === null ? null : round($v, $dec);
 
         return [
-            ['Átlagos medián késés (perc)', $fmt($a?->median_delay_s / 60), $fmt($b?->median_delay_s / 60)],
-            ['P90 késés (perc)', $fmt($a?->p90_delay_s / 60), $fmt($b?->p90_delay_s / 60)],
-            ['>5 perc késés aránya (%)', $fmt($a?->pct_gt5), $fmt($b?->pct_gt5)],
-            ['Megbízhatósági pontszám', $fmt($a?->score), $fmt($b?->score)],
-            ['Hiányzó járatok (db)', $missing($routeA), $missing($routeB)],
-            ['Megfigyelések (db)', $a?->obs_count ?? 0, $b?->obs_count ?? 0],
+            [__('Átlagos medián késés (perc)'), $fmt($a?->median_delay_s / 60), $fmt($b?->median_delay_s / 60)],
+            [__('P90 késés (perc)'), $fmt($a?->p90_delay_s / 60), $fmt($b?->p90_delay_s / 60)],
+            [__('>5 perc késés aránya (%)'), $fmt($a?->pct_gt5), $fmt($b?->pct_gt5)],
+            [__('Megbízhatósági pontszám'), $fmt($a?->score), $fmt($b?->score)],
+            [__('Hiányzó járatok (db)'), $missing($routeA), $missing($routeB)],
+            [__('Megfigyelések (db)'), $a?->obs_count ?? 0, $b?->obs_count ?? 0],
         ];
     }
 
@@ -816,23 +816,24 @@ class ReportQueries
             ->where('fetched_at', '>', now()->utc()->subDay()->format('Y-m-d H:i:s'))
             ->selectRaw('sum(case when http_status = 200 then 1 else 0 end) as ok_n, sum(case when http_status <> 200 or http_status is null then 1 else 0 end) as bad_n')
             ->first();
-        $cards[] = $this->statusCard('BKK GTFS-RT gyűjtő', $rt?->ok_n ?? 0, $rt?->bad_n ?? 0,
-            ($rt?->ok_n ?? 0).' sikeres / '.($rt?->bad_n ?? 0).' hibás hívás az elmúlt 24 órában');
+        $cards[] = $this->statusCard(__('BKK GTFS-RT gyűjtő'), $rt?->ok_n ?? 0, $rt?->bad_n ?? 0,
+            __(':ok sikeres / :bad hibás hívás az elmúlt 24 órában', ['ok' => $rt?->ok_n ?? 0, 'bad' => $rt?->bad_n ?? 0]));
 
         // 2. BKK statikus menetrend
         $lastZip = DB::table('kfg_rt_raw')
             ->where('feed_type', BkkFetcher::FEED_GTFS_ZIP)->where('http_status', 200)
             ->max('fetched_at');
         $zipOk = $lastZip && $lastZip > now()->utc()->subHours(36)->format('Y-m-d H:i:s');
-        $lastZipBp = $lastZip ? Carbon::parse($lastZip, 'UTC')->setTimezone('Europe/Budapest')->format('m-d H:i') : 'soha';
+        $lastZipBp = $lastZip ? Carbon::parse($lastZip, 'UTC')->setTimezone('Europe/Budapest')->format('m-d H:i') : __('soha');
+        $zipStatus = $zipOk ? __('✓ működik') : __('⚠ régi');
         $cards[] = [
-            'cim' => 'BKK statikus menetrend (GTFS zip)',
-            'ertek' => $zipOk ? '✓ működik' : '⚠ régi',
-            'felirat' => ($zipOk ? '✓ működik' : '⚠ régi').' · utolsó sikeres letöltés: '.$lastZipBp,
+            'cim' => __('BKK statikus menetrend (GTFS zip)'),
+            'ertek' => $zipStatus,
+            'felirat' => __(':status · utolsó sikeres letöltés: :ido', ['status' => $zipStatus, 'ido' => $lastZipBp]),
         ];
 
         // 3-5. Groq / ntfy / open-meteo
-        $services = ['GROQ' => 'Groq (AI-asszisztens)', 'NTFY' => 'ntfy.sh (push-értesítés)', 'OPENMETEO' => 'open-meteo (időjárás)'];
+        $services = ['GROQ' => __('Groq (AI-asszisztens)'), 'NTFY' => __('ntfy.sh (push-értesítés)'), 'OPENMETEO' => __('open-meteo (időjárás)')];
         foreach ($services as $svc => $cim) {
             $rows = DB::table('kfg_api_status')
                 ->where('service', $svc)
@@ -845,12 +846,12 @@ class ReportQueries
             $lastOkBp = $lastOk ? Carbon::parse($lastOk, 'UTC')->setTimezone('Europe/Budapest')->format('H:i') : '–';
 
             if ($rows->isEmpty()) {
-                $cards[] = ['cim' => $cim, 'ertek' => '– nincs még próba', 'felirat' => 'A próbák 15 percenként futnak (kfg:probe-apis).'];
+                $cards[] = ['cim' => $cim, 'ertek' => __('– nincs még próba'), 'felirat' => __('A próbák 15 percenként futnak (kfg:probe-apis).')];
 
                 continue;
             }
             $cards[] = $this->statusCard($cim, $okN, $badN,
-                "{$okN} sikeres / {$badN} sikertelen próba · utolsó: {$lastOkBp} · ".($latency ?? '–').' ms');
+                __(':ok sikeres / :bad sikertelen próba · utolsó: :ido · :latency ms', ['ok' => $okN, 'bad' => $badN, 'ido' => $lastOkBp, 'latency' => $latency ?? '–']));
         }
 
         return $cards;
@@ -859,11 +860,11 @@ class ReportQueries
     private function statusCard(string $cim, int $okN, int $badN, string $felirat): array
     {
         if ($badN === 0 && $okN > 0) {
-            $ertek = '✓ működik';
+            $ertek = __('✓ működik');
         } elseif ($okN > 0) {
-            $ertek = '⚠ részleges hiba';
+            $ertek = __('⚠ részleges hiba');
         } else {
-            $ertek = '✗ hiba';
+            $ertek = __('✗ hiba');
         }
 
         return ['cim' => $cim, 'ertek' => $ertek, 'felirat' => $ertek.' · '.$felirat];

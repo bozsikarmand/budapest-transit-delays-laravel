@@ -8,12 +8,14 @@
     $legend  - legenda lathato-e
 --}}
 <div class="kfg-region">
-    <h2>{{ $title }}</h2>
+    {{-- a cimet a hivo oldalon escape-elt attributumkadj kapja (title="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
+    <h2>{!! $title !!}</h2>
     <div class="kfg-region-body">
         <canvas class="kfg-chart" id="{{ $id }}" height="260"></canvas>
     </div>
     @if(!empty($caption))
-        <p class="kfg-caption">{{ $caption }}</p>
+        {{-- a hivo oldalon mar escape-elt attributum (caption="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
+        <p class="kfg-caption">{!! $caption !!}</p>
     @endif
 </div>
 

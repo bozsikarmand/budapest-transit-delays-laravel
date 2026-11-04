@@ -4,7 +4,8 @@
     $export (opc. CSV export route-parameter), $numericCols (opc. indexek)
 --}}
 <div class="kfg-region">
-    <h2>{{ $title }}</h2>
+    {{-- a cimet a hivo oldalon escape-elt attributumkadj kapja (title="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
+    <h2>{!! $title !!}</h2>
     <div class="kfg-region-body">
         <div class="kfg-table-wrap">
             <table class="kfg-table">
@@ -39,6 +40,7 @@
         @endif
     </div>
     @if(!empty($caption))
-        <p class="kfg-caption">{{ $caption }}</p>
+        {{-- a hivo oldalon mar escape-elt attributum (caption="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
+        <p class="kfg-caption">{!! $caption !!}</p>
     @endif
 </div>
