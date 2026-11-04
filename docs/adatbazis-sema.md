@@ -45,6 +45,7 @@ Dedup: részleges unique index `(feed_type, feed_timestamp)` az OK/NEW sorokon
 | `kfg_agg_stop_day` | Megállószintű napi késésaggregátum (a „hol keletkezik a késés" elemzés) |
 | `kfg_agg_headway` | Követési idő 15 perces slotokban: átlag, szórás, CV, plusz várakozás |
 | `kfg_agg_missing` | Tervezett vs. megfigyelt járatok (vonal+óra, darabszám) |
+| `kfg_agg_scheduled` | Tervezett járatszám (vonal+óra) a statikus GTFS-ből – naponta egyszer épül, az óránkénti missing-tripsz ebből dolgozik |
 | `kfg_agg_forecast` | FUTÁR-becslés pontossága (saját kérdés): medián |hiba|, 1 percen belül % |
 | `kfg_alert_feed` | Riasztások (órai >5 perc arány > napi átlag + 20 pont) |
 | `kfg_trip_map` | RT trip → statikus GTFS trip párosítás |

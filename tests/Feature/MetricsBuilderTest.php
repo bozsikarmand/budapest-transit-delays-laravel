@@ -261,4 +261,74 @@ class MetricsBuilderTest extends TestCase
 
         $this->assertSame(['NEW'], DB::table('kfg_rt_trip_update')->pluck('trip_id')->all());
     }
+
+    public function test_build_scheduled_populates_table(): void
+    {
+        app(MetricsBuilder::class)->buildScheduled($this->nap);
+
+        $row = DB::table('kfg_agg_scheduled')->where('route_id', 'R46')->sole();
+        $this->assertSame(8, $row->ora);
+        $this->assertSame(2, $row->scheduled_trips); // T1 + T2 a seedben
+    }
+
+    public function test_missing_uses_scheduled_table(): void
+    {
+        // A scheduled-t kulon epitjuk, utana a missing ebbol dolgozik
+        app(MetricsBuilder::class)->buildScheduled($this->nap);
+        DB::table('kfg_agg_scheduled')->where('route_id', 'R46')->update(['scheduled_trips' => 5]);
+
+        app(MetricsBuilder::class)->buildMissingTrips($this->nap);
+
+        $row = DB::table('kfg_agg_missing')->where('route_id', 'R46')->where('ora', 8)->sole();
+        $this->assertSame(5, $row->scheduled_trips);
+    }
+
+    public function test_incremental_missing_keeps_older_hours(): void
+    {
+        app(MetricsBuilder::class)->buildScheduled($this->nap);
+        // Regebbi ora manualis sorral (az orankenti ablakon kivul esik)
+        DB::table('kfg_agg_missing')->insert([
+            'route_id' => 'R46', 'nap' => $this->nap, 'ora' => 1,
+            'scheduled_trips' => 3, 'observed_trips' => 1, 'missing_trips' => 2, 'obs_count' => 1,
+        ]);
+
+        // mostani orai megfigyeles, hogy az ablakban legyen epitendo sor
+        $this->feedWithDelays('T1', [10]);
+        app(FeedParser::class)->parsePending();
+
+        app(MetricsBuilder::class)->buildMissingTrips($this->nap, hours: 2);
+
+        // az ora=1 sor megmaradt (az ablakon kivul esik)
+        $this->assertNotNull(DB::table('kfg_agg_missing')->where('route_id', 'R46')->where('ora', 1)->first());
+        // a mostani ora ujra lett epitve (a megfigyeles ide esik)
+        $mostaniOra = (int) now('UTC')->setTimezone('Europe/Budapest')->format('H');
+        $mostani = DB::table('kfg_agg_missing')->where('route_id', 'R46')->where('ora', $mostaniOra)->first();
+        $this->assertNotNull($mostani);
+        $this->assertSame(1, $mostani->observed_trips);
+    }
+
+    public function test_purge_stu_26h_and_raw_49h(): void
+    {
+        $mostaniOra = now('UTC');
+        // STU: 30 oras torlodik, 20 oras megmarad
+        $rawId = $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $this->feedTs, Pb::feed($this->feedTs, []));
+        DB::table('kfg_rt_stop_time_update')->insert([
+            ['raw_id' => $rawId, 'trip_id' => 'OLD30', 'observed_at' => $mostaniOra->copy()->subHours(30)->format('Y-m-d H:i:s')],
+            ['raw_id' => $rawId, 'trip_id' => 'NEW20', 'observed_at' => $mostaniOra->copy()->subHours(20)->format('Y-m-d H:i:s')],
+        ]);
+
+        // raw: 50 oras torlodik, de a kfg_gtfs_load-ban szereplo megmarad
+        $rawRegi = $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $this->feedTs + 2, Pb::feed($this->feedTs + 2, []));
+        $rawNaplos = $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $this->feedTs + 3, Pb::feed($this->feedTs + 3, []));
+        DB::table('kfg_rt_raw')->where('raw_id', $rawRegi)->update(['fetched_at' => $mostaniOra->copy()->subHours(50)->format('Y-m-d H:i:s')]);
+        DB::table('kfg_rt_raw')->where('raw_id', $rawNaplos)->update(['fetched_at' => $mostaniOra->copy()->subHours(50)->format('Y-m-d H:i:s')]);
+        DB::table('kfg_gtfs_load')->insert(['raw_id' => $rawNaplos, 'loaded_at' => $mostaniOra->format('Y-m-d H:i:s')]);
+
+        app(MetricsBuilder::class)->purgeOldData();
+
+        $this->assertSame(['NEW20'], DB::table('kfg_rt_stop_time_update')->pluck('trip_id')->all());
+        $rawMegvan = DB::table('kfg_rt_raw')->pluck('raw_id')->all();
+        $this->assertNotContains($rawRegi, $rawMegvan);
+        $this->assertContains($rawNaplos, $rawMegvan);
+    }
 }

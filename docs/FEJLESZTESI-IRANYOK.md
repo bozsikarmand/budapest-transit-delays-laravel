@@ -36,3 +36,9 @@ emlékeként marad.
   támogatott (`.env` átírás).
 - **A 4 órás STU-retenció miatt** a port inkrementális órás buildet használ
   (MODSZERTAN.md 6. pont) – így a kora reggeli órák sem vesznek el.
+- **2026-11-04 APEX-backport:** a kfg_agg_scheduled naponta egyszer épülő
+  tervezett-járatszám-táblával az óránkénti build már nem számolja újra a
+  statikus GTFS-t; az óránkénti futás inkrementális (obs-ablak + utolsó
+  2 óra), a teljes napi újraépítést az éjjeli `kfg:build-full` (03:30 BP)
+  végzi. A retenció is az APEX-szel egységes: STU 26 óra, a nyers sorok
+  metadataja 49 óra után batch-elve törlődik.

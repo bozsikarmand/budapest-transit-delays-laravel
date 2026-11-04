@@ -22,19 +22,20 @@ class KfgBuildMetrics extends Command
         $nap = $this->option('nap');
 
         if ($nap) {
-            // Egy konkret nap ujraepitese (pl. hibas futas utan)
-            $metrics->buildRouteHourly($nap);
+            // Egy konkret nap TELJES ujraepitese (pl. hibas futas utan)
+            $metrics->buildScheduled($nap);
+            $metrics->buildRouteHourly($nap, 0);
             $metrics->buildHeadway($nap);
             $metrics->buildTripMap();
             $metrics->buildMissingTrips($nap);
-            $metrics->buildStopDay($nap);
+            $metrics->buildStopDay($nap, 0);
             $metrics->buildRouteDay($nap);
-            $metrics->buildForecast($nap);
+            $metrics->buildForecast($nap, 0);
             $metrics->buildAlerts($nap);
             $metrics->buildAlertImpact($nap);
             $metrics->buildHeadwayPrediction($nap);
             $metrics->buildStopPrediction($nap);
-            $this->info("Ujraepitve: {$nap}");
+            $this->info("Ujraepitve (teljes): {$nap}");
         } else {
             $metrics->buildAll();
             $this->info('Az orankenti aggregacio lefutott.');

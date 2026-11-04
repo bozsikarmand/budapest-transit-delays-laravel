@@ -17,6 +17,18 @@ use Illuminate\Support\Facades\Mail;
  * INKREMENTALIS: csak az STU-ablak altal meg fedett orakat epitik ujra,
  * a korabbi orak megmaradnak. (A 48 oras TU/VP tablakra epulo headway es
  * missing tovabbra is teljes napi ujraepites - ott az adat megvan.)
+ *
+ * 2026-11-04 APEX-backport:
+ *  - kfg_agg_scheduled: a statikus tervezett-jaratszam naponta egyszer epul,
+ *    az orankenti missing-tripsz ebbol dolgozik (APEX: a korlatozott CPU-n
+ *    a statikus ujraszamolas volt az orankenti build fo koltsege).
+ *  - buildAll(true) / kfg:build-full: teljes napi ujraepites (ejszakai job
+ *    03:30 BP); az orankenti futas inkrementalis marad.
+ *  - retencio: STU 4 ora helyett 26 ora (a teljes napi ujraepites igy latja
+ *    az egesz szolgaltatasi napot), a nyers sorok metadataja 49 ora utan
+ *    torlodik batch-elve (a 48 oras TU/VP child-sorok FK-ja miatt 49 az
+ *    also korlat; a kfg_gtfs_load naploban marado raw_id-k vedelmeben a
+ *    torles whereNotExists guardot kap).
  */
 class MetricsBuilder
 {
@@ -137,7 +149,7 @@ class MetricsBuilder
     {
         $min = DB::table('kfg_rt_stop_time_update')->min('observed_at');
         if ($min === null) {
-            $min = now()->utc()->subHours(4)->format('Y-m-d H:i:s');
+            $min = now()->utc()->subHours(26)->format('Y-m-d H:i:s');
         }
         $bp = Carbon::parse($min, 'UTC')->setTimezone('Europe/Budapest');
         if ($bp->toDateString() !== $nap) {
@@ -243,10 +255,10 @@ class MetricsBuilder
     // ------------------------------------------------------------------
     // 1. Vonali pontossag orankent (inkrementalis)
     // ------------------------------------------------------------------
-    public function buildRouteHourly(?string $nap = null): void
+    public function buildRouteHourly(?string $nap = null, ?int $fromHour = null): void
     {
         $nap ??= self::todayBp();
-        $fromHour = $this->coveredFromHour($nap);
+        $fromHour ??= $this->coveredFromHour($nap);
 
         DB::table('kfg_agg_route_hour')
             ->where('nap', $nap)
@@ -321,13 +333,23 @@ class MetricsBuilder
     //    Esemeny: jarmu elso STOPPED_AT perce egy megalloban (irany szerint).
     //    (VP 48 oras, igy a teljes nap biztonsagosan ujraepitheto.)
     // ------------------------------------------------------------------
-    public function buildHeadway(?string $nap = null): void
+    public function buildHeadway(?string $nap = null, ?int $hours = null): void
     {
         $nap ??= self::todayBp();
         [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
         $chosen = self::chosenRouteIds();
 
-        DB::table('kfg_agg_headway')->where('nap', $nap)->delete();
+        // APEX-backport: orankent csak az utolso p_hours slotjai epulnek ujra
+        // (a teljes napi VP-stream igy is lefut a helyes lag-parokhoz, de az
+        // agg-irast a szelesiti). A slotok UTC 15 perces dobozok.
+        $cutSlot = $hours !== null
+            ? gmdate('Y-m-d H:i:s', (now()->utc()->getTimestamp() - ($hours - 1) * 3600) - ((now()->utc()->getTimestamp() - ($hours - 1) * 3600) % 900))
+            : null;
+
+        DB::table('kfg_agg_headway')
+            ->where('nap', $nap)
+            ->when($cutSlot !== null, fn ($q) => $q->where('slot', '>=', $cutSlot))
+            ->delete();
         if ($chosen === []) {
             return;
         }
@@ -384,6 +406,9 @@ class MetricsBuilder
         $insertRows = [];
         foreach ($slots as $key => $headways) {
             [$routeId, $dir, $slotStart] = explode('|', $key);
+            if ($cutSlot !== null && $slotStart < $cutSlot) {
+                continue;
+            }
             $avg = array_sum($headways) / count($headways);
             $std = self::stddevSample($headways) ?? 0.0;
             $cv = $avg != 0.0 ? $std / $avg : null;
@@ -406,23 +431,23 @@ class MetricsBuilder
     }
 
     // ------------------------------------------------------------------
-    // 3. Tervezett vs. megfigyelt jaratok (vonal+ora, darabszam)
+    // Tervezett jaratszam (vonal+ora) a statikus GTFS-bol: NAPONTA egyszer
+    // kell (kfg:build-full + a statikus frissites utan). APEX-backport: az
+    // orankenti statikus ujraszamolas a korlatozott CPU-n a missing-tripsz
+    // 20-40 perces futasanak fo oka volt.
     // ------------------------------------------------------------------
-    public function buildMissingTrips(?string $nap = null): void
+    public function buildScheduled(?string $nap = null): void
     {
         $nap ??= self::todayBp();
-        [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
         $dateStr = Carbon::parse($nap)->format('Ymd');
         $chosen = self::chosenRouteIds();
 
-        DB::table('kfg_agg_missing')->where('nap', $nap)->delete();
+        DB::table('kfg_agg_scheduled')->where('nap', $nap)->delete();
         if ($chosen === []) {
             return;
         }
 
-        // Tervezett: a napon uzemelo (calendar_dates exception_type=1) szolgaltatasok
-        // jaratai, az elso megallo (stop_sequence=1) indulasi oraja szerint.
-        $planned = [];
+        $counts = [];
         $trips = DB::table('kfg_st_trip as t')
             ->join('kfg_st_calendar_dates as cd', 'cd.service_id', '=', 't.service_id')
             ->join('kfg_st_stop_time as st', function ($j) {
@@ -431,7 +456,7 @@ class MetricsBuilder
             ->whereIn('t.route_id', $chosen)
             ->where('cd.date_str', $dateStr)
             ->where('cd.exception_type', 1)
-            ->select(['t.route_id', 't.trip_id', 'st.departure_secs'])
+            ->select(['t.route_id', 'st.departure_secs'])
             ->cursor();
 
         foreach ($trips as $t) {
@@ -441,7 +466,63 @@ class MetricsBuilder
             // Az eredeti viselkedes hiven: a >24h GTFS-idok (ejszakai jaratok,
             // pl. "25:30") a 24+ orakba kerulnek - ismert korlat, lasd MODSZERTAN.md
             $ora = intdiv($t->departure_secs, 3600);
-            $planned[$t->route_id][$ora] = ($planned[$t->route_id][$ora] ?? 0) + 1;
+            $counts[$t->route_id][$ora] = ($counts[$t->route_id][$ora] ?? 0) + 1;
+        }
+
+        $rows = [];
+        foreach ($counts as $rid => $hours) {
+            foreach ($hours as $ora => $n) {
+                $rows[] = [
+                    'route_id' => $rid,
+                    'nap' => $nap,
+                    'ora' => (int) $ora,
+                    'scheduled_trips' => $n,
+                ];
+            }
+        }
+
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('kfg_agg_scheduled')->insertOrIgnore($chunk);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 3. Tervezett vs. megfigyelt jaratok (vonal+ora, darabszam)
+    //    A tervezett oldal a kfg_agg_scheduled-bol jon (naponta epul);
+    //    p_hours: csak az utolso p_hours ora ujraepitese (orankenti futas).
+    // ------------------------------------------------------------------
+    public function buildMissingTrips(?string $nap = null, ?int $hours = null): void
+    {
+        $nap ??= self::todayBp();
+        [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
+        $chosen = self::chosenRouteIds();
+        // utolso N ora szele (BP); null = teljes nap
+        $cut = $hours !== null
+            ? max((int) now()->setTimezone('Europe/Budapest')->format('H') - $hours + 1, 0)
+            : null;
+
+        DB::table('kfg_agg_missing')
+            ->where('nap', $nap)
+            ->when($cut !== null, fn ($q) => $q->where('ora', '>=', $cut))
+            ->delete();
+        if ($chosen === []) {
+            return;
+        }
+
+        // Vedekezes friss telepites / hianyzo nap ellen: ha aznapra nincs
+        // scheduled, most epitjuk (a statikus osszevetes csak ilyenkor fut)
+        if (! DB::table('kfg_agg_scheduled')->where('nap', $nap)->exists()) {
+            $this->buildScheduled($nap);
+        }
+
+        $planned = [];
+        $scheduledRows = DB::table('kfg_agg_scheduled')
+            ->where('nap', $nap)
+            ->when($cut !== null, fn ($q) => $q->where('ora', '>=', $cut))
+            ->select(['route_id', 'ora', 'scheduled_trips'])
+            ->cursor();
+        foreach ($scheduledRows as $s) {
+            $planned[$s->route_id][$s->ora] = $s->scheduled_trips;
         }
 
         // Megfigyelt: kulonbozo trip_id-k + TU sorok vonalankent + orankent
@@ -456,6 +537,9 @@ class MetricsBuilder
 
         foreach ($tuRows as $r) {
             $ora = (int) Carbon::parse($r->observed_at, 'UTC')->setTimezone('Europe/Budapest')->format('H');
+            if ($cut !== null && $ora < $cut) {
+                continue;
+            }
             $observed[$r->route_id][$ora][$r->trip_id] = true;
             $obsCount[$r->route_id][$ora] = ($obsCount[$r->route_id][$ora] ?? 0) + 1;
         }
@@ -498,10 +582,10 @@ class MetricsBuilder
     //    az eredeti stop_day kozvetlenul az STU-bol epult (4 oras ablak!),
     //    itt az oras staging orzi meg a korai orakat.
     // ------------------------------------------------------------------
-    public function buildStopDay(?string $nap = null): void
+    public function buildStopDay(?string $nap = null, ?int $fromHour = null): void
     {
         $nap ??= self::todayBp();
-        $fromHour = $this->coveredFromHour($nap);
+        $fromHour ??= $this->coveredFromHour($nap);
 
         DB::table('kfg_agg_stop_hour')
             ->where('nap', $nap)
@@ -615,10 +699,10 @@ class MetricsBuilder
     //    Becsles: az esemeny ELOTT legalabb 5 perccel keszult legfrissebb TU.
     //    |hiba| > 30 perc = hibas parositas, eldobva. (Inkrementalis ora-szinten.)
     // ------------------------------------------------------------------
-    public function buildForecast(?string $nap = null): void
+    public function buildForecast(?string $nap = null, ?int $fromHour = null): void
     {
         $nap ??= self::todayBp();
-        $fromHour = $this->coveredFromHour($nap);
+        $fromHour ??= $this->coveredFromHour($nap);
         [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
         $chosen = self::chosenRouteIds();
 
@@ -1134,6 +1218,29 @@ class MetricsBuilder
         }
     }
 
+    /**
+     * Batch-elt torles: 50e sor/tranzakcio. A nagy egyben-torles MVCC-bloatingot
+     * (es kis undo/naplomeret mellett hibat) okoz - az APEX-porton (ORA-30036)
+     * es a PostgreSQLen egyarant igy biztonsagos. A LIMIT a kulcs-oszlopos
+     * alkerdesben van (a PostgreSQL nem tamogatja a DELETE ... LIMIT-et).
+     */
+    private function chunkedDelete(string $table, string $keyColumn, callable $constrain): int
+    {
+        $total = 0;
+        do {
+            $affected = DB::table($table)
+                ->whereIn($keyColumn, function ($q) use ($table, $keyColumn, $constrain) {
+                    $q->select($keyColumn)->from($table);
+                    $constrain($q);
+                    $q->limit(50000);
+                })
+                ->delete();
+            $total += $affected;
+        } while ($affected > 0);
+
+        return $total;
+    }
+
     // ------------------------------------------------------------------
     // Retencio (kfg_metrics.purge_old_data portja)
     // ------------------------------------------------------------------
@@ -1141,23 +1248,25 @@ class MetricsBuilder
     {
         $now = now()->utc();
 
-        DB::table('kfg_rt_stop_time_update')
-            ->where('observed_at', '<', $now->copy()->subHours(4)->format('Y-m-d H:i:s'))->delete();
+        // STU 26 ora (APEX-backport): a teljes napi ujraepites (build-full)
+        // igy latja az egesz budapesti szolgaltatasi napot.
+        $this->chunkedDelete('kfg_rt_stop_time_update', 'stu_id', fn ($q) => $q
+            ->where('observed_at', '<', $now->copy()->subHours(26)->format('Y-m-d H:i:s')));
 
-        DB::table('kfg_rt_trip_update')
-            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s'))->delete();
+        $this->chunkedDelete('kfg_rt_trip_update', 'trip_update_id', fn ($q) => $q
+            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s')));
 
-        DB::table('kfg_rt_vehicle_position')
-            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s'))->delete();
+        $this->chunkedDelete('kfg_rt_vehicle_position', 'vehicle_pos_id', fn ($q) => $q
+            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s')));
 
-        DB::table('kfg_rt_alert_entity')
-            ->whereIn('alert_row_id', function ($q) use ($now) {
-                $q->select('alert_row_id')->from('kfg_rt_alert')
+        $this->chunkedDelete('kfg_rt_alert_entity', 'alert_entity_id', fn ($q) => $q
+            ->whereIn('alert_row_id', function ($q2) use ($now) {
+                $q2->select('alert_row_id')->from('kfg_rt_alert')
                     ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s'));
-            })->delete();
+            }));
 
-        DB::table('kfg_rt_alert')
-            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s'))->delete();
+        $this->chunkedDelete('kfg_rt_alert', 'alert_row_id', fn ($q) => $q
+            ->where('observed_at', '<', $now->copy()->subHours(48)->format('Y-m-d H:i:s')));
 
         // DUPLICATE payload sosem kell
         DB::table('kfg_rt_raw')->whereNotNull('payload')->where('parse_status', 'DUPLICATE')
@@ -1168,24 +1277,40 @@ class MetricsBuilder
             ->where('fetched_at', '<', $now->copy()->subHours(3)->format('Y-m-d H:i:s'))
             ->update(['payload' => null]);
 
-        DB::table('kfg_rt_raw')
+        // A nyers sorok TELJES torlese 49 ora utan (APEX-backport): a payload
+        // addigra mar null, itt a metadata megy. A kfg_gtfs_load naplo raw_id-ja
+        // vedelmeben a naploban szereplo sorok nem torlodnek; a statikus
+        // betoltes naponta 1 sor, a novekedes elhanyagolhato.
+        $this->chunkedDelete('kfg_rt_raw', 'raw_id', fn ($q) => $q
+            ->where('fetched_at', '<', $now->copy()->subHours(49)->format('Y-m-d H:i:s'))
+            ->whereNotExists(function ($q2) {
+                $q2->select(DB::raw(1))->from('kfg_gtfs_load')
+                    ->whereColumn('kfg_gtfs_load.raw_id', 'kfg_rt_raw.raw_id');
+            }));
+
+        $this->chunkedDelete('kfg_rt_raw', 'raw_id', fn ($q) => $q
             ->where('fetched_at', '<', $now->copy()->subDays(7)->format('Y-m-d H:i:s'))
-            ->whereIn('parse_status', ['DUPLICATE', 'ERROR'])
-            ->delete();
+            ->whereIn('parse_status', ['DUPLICATE', 'ERROR']));
     }
 
     // ------------------------------------------------------------------
-    // Minden aggregacio (orankent; atfedes-vedelemmel)
+    // Minden aggregacio. Alapertelmezett (orankenti job): inkrementalis -
+    // az obs-alapu builder az STU-ablakot, a headway/missing az utolso
+    // 2 orat epitik ujra. p_full: TELJES napi ujraepites (ejszakai
+    // kfg:build-full; a 26 oras STU-retencio igy mar latja a teljes napot).
     // ------------------------------------------------------------------
-    public function buildAll(): void
+    public function buildAll(bool $full = false): void
     {
-        $this->buildRouteHourly();
-        $this->buildHeadway();
+        if ($full) {
+            $this->buildScheduled();
+        }
+        $this->buildRouteHourly(null, $full ? 0 : null);
+        $this->buildHeadway(null, $full ? null : 2);
         $this->buildTripMap();
-        $this->buildMissingTrips();
-        $this->buildStopDay();
+        $this->buildMissingTrips(null, $full ? null : 2);
+        $this->buildStopDay(null, $full ? 0 : null);
         $this->buildRouteDay();
-        $this->buildForecast();
+        $this->buildForecast(null, $full ? 0 : null);
         $this->buildAlerts();
         $this->buildPrediction(); // az eredetiben nem volt utemezve - itt bekotve
         $this->buildAlertImpact();   // a BKK zavarok ok-elemzese

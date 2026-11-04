@@ -19,26 +19,29 @@ use Illuminate\Support\Facades\Schedule;
 $kfgGyujtes = env('KFG_GYUJTES_ENABLED', true);
 
 if ($kfgGyujtes) {
-Schedule::command('kfg:fetch-rt')->everyMinute()->withoutOverlapping();
+    Schedule::command('kfg:fetch-rt')->everyMinute()->withoutOverlapping();
 
-// Percenkenti feldolgozas (a fetch utan, az eredetiben :30 mp-kor) - KFG_PARSE_RT
-Schedule::command('kfg:parse')->everyMinute()->withoutOverlapping();
+    // Percenkenti feldolgozas (a fetch utan, az eredetiben :30 mp-kor) - KFG_PARSE_RT
+    Schedule::command('kfg:parse')->everyMinute()->withoutOverlapping();
 
-// Oraado: 3 percenkent - KFG_WATCHDOG
-Schedule::command('kfg:watchdog')->everyThreeMinutes();
+    // Oraado: 3 percenkent - KFG_WATCHDOG
+    Schedule::command('kfg:watchdog')->everyThreeMinutes();
 
-// Napi statikus GTFS frissites 03:40-kor (budapesti ido) - KFG_FETCH_STATIC
-Schedule::command('kfg:fetch-static')->dailyAt('03:40')->timezone('Europe/Budapest');
+    // Napi statikus GTFS frissites 03:40-kor (budapesti ido) - KFG_FETCH_STATIC
+    Schedule::command('kfg:fetch-static')->dailyAt('03:40')->timezone('Europe/Budapest');
 
-// Orankenti aggregacio :07-kor - KFG_BUILD_METRICS
-Schedule::command('kfg:build-metrics')->hourlyAt(7)->withoutOverlapping();
+    // Orankenti aggregacio :07-kor - KFG_BUILD_METRICS (inkrementalis)
+    Schedule::command('kfg:build-metrics')->hourlyAt(7)->withoutOverlapping();
 
-// Idojaras frissites 6 orankent - KFG_FETCH_WEATHER
-Schedule::command('kfg:fetch-weather', ['--days' => 3])->everySixHours();
+    // Ejszakai TELJES napi ujraepites 03:30-kor (budapesti ido) - KFG_BUILD_FULL
+    Schedule::command('kfg:build-full')->dailyAt('03:30')->timezone('Europe/Budapest')->withoutOverlapping();
 
-// Kulso API-k probenak 15 percenkent - KFG_PROBE_APIS
-Schedule::command('kfg:probe-apis')->everyFifteenMinutes();
+    // Idojaras frissites 6 orankent - KFG_FETCH_WEATHER
+    Schedule::command('kfg:fetch-weather', ['--days' => 3])->everySixHours();
 
-// Napi osszefoglalo reggel 06:45 (budapesti ido) - KFG_DIGEST
-Schedule::command('kfg:digest')->dailyAt('06:45')->timezone('Europe/Budapest');
+    // Kulso API-k probenak 15 percenkent - KFG_PROBE_APIS
+    Schedule::command('kfg:probe-apis')->everyFifteenMinutes();
+
+    // Napi osszefoglalo reggel 06:45 (budapesti ido) - KFG_DIGEST
+    Schedule::command('kfg:digest')->dailyAt('06:45')->timezone('Europe/Budapest');
 }

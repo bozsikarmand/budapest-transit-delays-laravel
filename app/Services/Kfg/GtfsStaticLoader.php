@@ -81,6 +81,15 @@ class GtfsStaticLoader
                 'feed_version' => $feedVersion,
             ]);
 
+            // A tervezett-jaratszam aggregatum ujraepitese az uj menetrend
+            // alapjan (az orankenti build_missing_trips a kfg_agg_scheduled-bol
+            // dolgozik). Nem kritikus: hiba eseten az ejszakai build-full ugyis epit.
+            try {
+                app(MetricsBuilder::class)->buildScheduled();
+            } catch (\Throwable) {
+                // a betoltes sikere nem fugghet az aggregaciotol
+            }
+
             DB::table('kfg_rt_raw')->where('raw_id', $rawId)->update([
                 'parse_status' => 'OK',
                 'parsed_at' => now()->utc(),
