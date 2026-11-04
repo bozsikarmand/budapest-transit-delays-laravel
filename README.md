@@ -96,7 +96,9 @@ Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások push-sal**
 (in-app **Web Push / VAPID** egy kattintással az appból + ntfy fallback +
 opcionális **e-mail** a napi digestből), **PWA** (telepíthető),
 **világos/sötét téma**, **CSV-export** minden táblázathoz,
-**queue-feldolgozás** a parse skálázásához (`kfg:parse --queue`).
+**queue-feldolgozás** a parse skálázásához (`kfg:parse --queue`),
+**kétnyelvű UI** (magyar elsődleggel angolul is, nyelvváltó a navigációban –
+az angol fordítások a `lang/en.json`-ban).
 
 ## Választott vonalak (12+1)
 

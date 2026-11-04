@@ -42,3 +42,8 @@ emlékeként marad.
   2 óra), a teljes napi újraépítést az éjjeli `kfg:build-full` (03:30 BP)
   végzi. A retenció is az APEX-szel egységes: STU 26 óra, a nyers sorok
   metadataja 49 óra után batch-elve törlődik.
+- **Kétnyelvű UI (2026-11-04, APEX-paritás):** a teljes felület magyar
+  elsődlegességgel angolul is elérhető. A forrásszövegek a Blade-fájlokban
+  maradnak (a magyar kulcs = szöveg), az angol fordítás a `lang/en.json`-ban;
+  a nyelvváltó a navigációban (`/nyelv/{locale}`, session-preferencia, az
+  AI-asszisztens is a választott nyelven válaszol).

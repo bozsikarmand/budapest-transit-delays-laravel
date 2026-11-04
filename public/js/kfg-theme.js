@@ -3,11 +3,26 @@
    ervenyesul (nincs vilagos felvillanas). A terkep sotetben CSS-szurovel
    halvanyul (lasd kfg.css .leaflet-tile-pane). */
 (function () {
+  // a gomb felirata a kivalasztott nyelven marad: a felirat nyelvet
+  // detektaljuk, es ugyanabban a nyelven irjuk felul
+  var HU_LABELS = { dark: 'Világos téma', light: 'Sötét téma' };
+  var EN_LABELS = { dark: 'Light theme', light: 'Dark theme' };
+  var HU_RE = /^(Világos téma|Sötét téma)/;
+  var EN_RE = /^(Light theme|Dark theme)/;
+
+  function detectLang(text) {
+    if (HU_RE.test(text)) return 'hu';
+    if (EN_RE.test(text)) return 'en';
+    return 'hu';
+  }
+
   function apply(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     var btn = document.getElementById('kfg-theme-toggle');
     if (btn) {
-      btn.querySelector('.label').textContent = theme === 'dark' ? 'Világos téma' : 'Sötét téma';
+      var label = btn.querySelector('.label');
+      var labels = detectLang(label.textContent) === 'en' ? EN_LABELS : HU_LABELS;
+      label.textContent = theme === 'dark' ? labels.dark : labels.light;
     }
   }
 

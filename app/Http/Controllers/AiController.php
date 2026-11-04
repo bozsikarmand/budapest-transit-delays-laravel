@@ -29,7 +29,8 @@ A rendelkezésedre álló adat (kfg_agg_route_hour tábla, vonal+nap+óra bontá
 - reliability pontszám: 0–100 (100 = pontos)
 
 Szabályok:
-- Magyarul, tömören, közérthetően válaszolj (laikus utasok olvassák).
+- __NYELV_SZABALY__
+- Soha ne fabrikálj adatot: csak a mellékelt JSON-ban szereplő számokra hivatkozz; ha nincs adat, azt mondd.
 - Mindig jelezd, ha a kérdéshez nincs elég adat (pl. az adat gyűjtése most indult).
 - Percben fogalmazz, ne másodpercben.
 - A keses_adatok eszköz válasza az utolsó három budapesti nap összegzése (JSON-tömb, 'nap' mező: yyyy-mm-dd).
@@ -49,10 +50,13 @@ PROMPT;
 
         $apiKey = $config->groqApiKey();
         if (! $apiKey) {
-            return response()->json([
-                'reply' => 'Az AI-asszisztenshez nincs beállítva Groq API-kulcs '
-                    .'(php artisan kfg:set-key --groq). A többi oldal működik nélküle.',
-            ], 200);
+            $reply = app()->getLocale() === 'en'
+                ? 'The AI assistant has no Groq API key configured '
+                    .'(php artisan kfg:set-key --groq). The other pages work without it.'
+                : 'Az AI-asszisztenshez nincs beállítva Groq API-kulcs '
+                    .'(php artisan kfg:set-key --groq). A többi oldal működik nélküle.';
+
+            return response()->json(['reply' => $reply], 200);
         }
 
         // A negy eszkoz adatai a rendszerpromptba (augmentSystemPrompt minta)
@@ -63,7 +67,16 @@ PROMPT;
             'idojaras_hatas' => $q->aiIdojarasHatas(),
         ];
 
-        $system = self::SYSTEM_PROMPT."\n\nAktuális adatok (JSON):\n"
+        // Nyelvi szabaly (APEX-paritas: a felhasznalo nyelven, minden
+        // nyelven mindig ugyanolyan formatumu valasz, adat-fabrikalas nelkul)
+        $nyelvSzabaly = app()->getLocale() === 'en'
+            ? 'Always answer in English, concisely, in plain language (lay passengers read it). '
+                .'Use the exact same response format in every language.'
+            : 'Magyarul, tömören, közérthetően válaszolj (laikus utasok olvassák). '
+                .'Minden nyelven mindig ugyanolyan formátumú választ adj.';
+
+        $system = str_replace('__NYELV_SZABALY__', $nyelvSzabaly, self::SYSTEM_PROMPT)
+            ."\n\nAktuális adatok (JSON):\n"
             .json_encode($tools, JSON_UNESCAPED_UNICODE);
 
         $messages = [['role' => 'system', 'content' => $system]];

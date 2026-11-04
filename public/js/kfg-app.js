@@ -10,6 +10,11 @@
   var runStart = el.getAttribute('data-run-start'); // UTC ISO
   if (!runStart) return;
   var startMs = Date.parse(runStart);
+  // nyelvi egysegek a layout KFG_I18N-jerol (magyar fallbackkel)
+  var U = (window.KFG_I18N && window.KFG_I18N.uptime) || {};
+  var dLabel = U.days || 'nap', hLabel = U.hours || 'óra';
+  var mLabel = U.minutes || 'perc', sLabel = U.seconds || 'mp';
+  var msLabel = U.millis || 'ezredmp';
 
   function tick() {
     var elt = (Date.now() - startMs) / 1000;
@@ -20,7 +25,8 @@
     var mpFloat = elt - nap * 86400 - ora * 3600 - perc * 60;
     var mp = Math.floor(mpFloat);
     var ezred = Math.floor((mpFloat - mp) * 1000);
-    el.textContent = (nap > 0 ? nap + ' nap ' : '') + ora + ' óra ' + perc + ' perc ' + mp + ' mp ' + ezred + ' ezredmp';
+    el.textContent = (nap > 0 ? nap + ' ' + dLabel + ' ' : '') + ora + ' ' + hLabel + ' '
+      + perc + ' ' + mLabel + ' ' + mp + ' ' + sLabel + ' ' + ezred + ' ' + msLabel;
   }
   tick();
   setInterval(tick, 50); // ezredmp-frissites
@@ -56,7 +62,8 @@
     dialog.classList.add('open');
     if (!welcomed) {
       welcomed = true;
-      addMsg('assistant', 'Szia! A budapesti közlekedés késéseiről kérdezhetsz – pl. „melyik vonal a legpontosabb ma?" vagy „mikor volt a legnagyobb késés?". A válaszok a gyűjtött valós idejű adatokon alapulnak.');
+      addMsg('assistant', (window.KFG_I18N && window.KFG_I18N.aiGreeting)
+        || 'Szia! A budapesti közlekedés késéseiről kérdezhetsz – pl. „melyik vonal a legpontosabb ma?" vagy „mikor volt a legnagyobb késés?". A válaszok a gyűjtött valós idejű adatokon alapulnak.');
     }
     input.focus();
   }
@@ -100,13 +107,13 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         thinking.remove();
-        var reply = data.reply || 'Nem érkezett válasz.';
+        var reply = data.reply || ((window.KFG_I18N && window.KFG_I18N.aiNoReply) || 'Nem érkezett válasz.');
         addMsg('assistant', reply);
         history.push({ role: 'assistant', content: reply });
       })
       .catch(function () {
         thinking.remove();
-        addMsg('assistant', 'Hálózati hiba. Próbáld újra!');
+        addMsg('assistant', (window.KFG_I18N && window.KFG_I18N.aiNetworkError) || 'Hálózati hiba. Próbáld újra!');
       });
   });
 })();

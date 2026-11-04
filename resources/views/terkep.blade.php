@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Késésfigyelő – Hol késnek a járatok?')
+@section('title', __('Késésfigyelő – Hol késnek a járatok?'))
 
 @push('head')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -8,12 +8,12 @@
 
 @section('content')
 <div class="kfg-region">
-    <h2>Hol késnek a járatok? – térkép</h2>
+    <h2>{{ __('Hol késnek a járatok? – térkép') }}</h2>
     <div class="kfg-region-body">
-        <p class="kfg-caption-header">A térkép két dolgot mutat egyszerre: a <strong>járművek élő helyzetét</strong> az elmúlt 3 percben (pontok) és azt, hogy <strong>melyik megállóban mennyit késnek</strong> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.</p>
+        <p class="kfg-caption-header">{!! __('A térkép két dolgot mutat egyszerre: a <strong>járművek élő helyzetét</strong> az elmúlt 3 percben (pontok) és azt, hogy <strong>melyik megállóban mennyit késnek</strong> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.') !!}</p>
         <div id="kfg-map"></div>
         <p class="kfg-small kfg-muted" style="margin:10px 0 0">
-            🟢 ≤2 perc &nbsp; 🟡 2–5 perc &nbsp; 🔴 &gt;5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)
+            {{ __('🟢 ≤2 perc   🟡 2–5 perc   🔴 >5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)') }}
         </p>
     </div>
 </div>
@@ -32,7 +32,7 @@
             ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
             : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     }
-    var tiles = L.tileLayer(tileUrl(), { attribution: '© OpenStreetMap contributors · sötét alaptérkép: Esri', maxZoom: 19 }).addTo(map);
+    var tiles = L.tileLayer(tileUrl(), { attribution: {{ \Illuminate\Support\Js::from(__('© OpenStreetMap contributors · sötét alaptérkép: Esri')) }}, maxZoom: 19 }).addTo(map);
 
     // sotet/vilagos tema kovetese (a kfg-theme.js kapcsolojara)
     var origToggle = window.kfgToggleTheme;
@@ -64,7 +64,7 @@
     var vehicles = @json($vehicles);
     vehicles.forEach(function (v) {
         var icon = (v.route_type === 0 || v.route_type === 1) ? railIcon : busIcon;
-        L.marker([v.lat, v.lon], { icon: icon }).addTo(map).bindTooltip(v.tooltip || 'jármű');
+        L.marker([v.lat, v.lon], { icon: icon }).addTo(map).bindTooltip(v.tooltip || {{ \Illuminate\Support\Js::from(__('jármű')) }});
     });
 })();
 </script>

@@ -35,7 +35,9 @@
     function setState(subscribed) {
         btn.hidden = false;
         btn.classList.toggle('kfg-push-on', subscribed);
-        btn.querySelector('.label').textContent = subscribed ? 'Push bekapcsolva ✓' : 'Push-értesítés itt';
+        btn.querySelector('.label').textContent = subscribed
+            ? ((window.KFG_I18N && window.KFG_I18N.pushOn) || 'Push bekapcsolva ✓')
+            : ((window.KFG_I18N && window.KFG_I18N.pushOff) || 'Push-értesítés itt');
     }
 
     navigator.serviceWorker.register('/sw.js').then(function (reg) {

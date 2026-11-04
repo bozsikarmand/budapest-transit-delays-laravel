@@ -20,7 +20,7 @@
                         <tr>
                             @foreach($row as $i => $cell)
                                 <td class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">
-                                    @if(($headers[$i] ?? '') === 'Vonal' && $cell)
+                                    @if(($headers[$i] ?? '') === __('Vonal') && $cell)
                                         <span class="kfg-line-badge">{{ $cell }}</span>
                                     @else
                                         {{ $cell ?? '–' }}
@@ -29,13 +29,13 @@
                             @endforeach
                         </tr>
                     @empty
-                        <tr><td colspan="{{ count($headers) }}" class="kfg-muted">Még nincs adat – a gyűjtő indulása után itt jelennek meg az eredmények.</td></tr>
+                        <tr><td colspan="{{ count($headers) }}" class="kfg-muted">{{ __('Még nincs adat – a gyűjtő indulása után itt jelennek meg az eredmények.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         @if(!empty($export))
-            <a class="kfg-export" href="{{ route('export', ['report' => $export]) }}">⬇ CSV-export</a>
+            <a class="kfg-export" href="{{ route('export', ['report' => $export]) }}">{{ __('⬇ CSV-export') }}</a>
         @endif
     </div>
     @if(!empty($caption))

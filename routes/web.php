@@ -32,6 +32,14 @@ Route::get('/adatminoseg', QualityController::class)->name('adatminoseg');     /
 Route::get('/haromnap', ThreeDayController::class)->name('haromnap');          // 9. 3 nap egyben
 Route::get('/funkciok', FeaturesController::class)->name('funkciok');          // 7. Funkciok
 
+// Nyelvvaltas (APEX 10. oldal paritasa: preferencia + visszairanyitas)
+Route::get('/nyelv/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, ['hu', 'en'], true), 404);
+    session(['locale' => $locale]);
+
+    return redirect()->back(fallback: route('home'));
+})->name('locale.switch');
+
 // CSV-export minden tablazathoz
 Route::get('/export/{report}.csv', ExportController::class)->name('export');
 
