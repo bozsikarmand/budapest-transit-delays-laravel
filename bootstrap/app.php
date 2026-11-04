@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(prepend: [
+        // a locale beallitasa a session alapjan - a web-csoport VEGERE:
+        // csak igy fut a StartSession UTAN (prepend-nel olvasaskor meg ures
+        // a session, es a locale nem ragad - ezt a file-driveres eles mutatta)
+        $middleware->web(append: [
             SetLocale::class,
         ]);
     })

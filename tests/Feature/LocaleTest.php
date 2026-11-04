@@ -48,4 +48,32 @@ class LocaleTest extends TestCase
     {
         $this->get('/nyelv/de')->assertNotFound();
     }
+
+    /**
+     * Regresszio: a locale valodi kulon keresben is megmarad. File session
+     * driverrel szimulaljuk az elest (a tesztkornyezet in-memory sessionje
+     * elretene, ha a SetLocale a StartSession elott futna: olvasaskor meg
+     * ures a session - ezt a file-driveres eles mutatta).
+     */
+    public function test_a_locale_megmarad_kulon_keresben(): void
+    {
+        // file driver + manager-reset: valodi perzisztencia ket keres kozott
+        // (a tesztkornyezet array-driver singletonja elretene a hibat)
+        config(['session.driver' => 'file']);
+        $this->app->forgetInstance('session');
+        $this->app->forgetInstance('session.store');
+
+        $valtas = $this->get('/nyelv/en');
+        $sessionCookie = collect($valtas->headers->getCookies())
+            ->first(fn ($c) => str_starts_with($c->getName(), 'kesesfigyelo-session'));
+        $this->assertNotNull($sessionCookie);
+
+        // uj "bongeszo-keres": csak a mentett (titkosított) session-cookievel
+        $response = $this->withUnencryptedCookie($sessionCookie->getName(), $sessionCookie->getValue())
+            ->get('/');
+
+        $response->assertOk();
+        $response->assertSee('Budapest Transit Delay Monitor');
+        $response->assertSee('lang="en"', escape: false);
+    }
 }
