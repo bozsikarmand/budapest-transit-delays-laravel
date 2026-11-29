@@ -29,3 +29,6 @@ Thumbs.db
 /database/*.sqlite
 public/build/
 node_modules/
+
+# --- Helyi dokumentumok, nem részei a repónak ---
+*.docx
