@@ -356,5 +356,7 @@
     "legfeljebb 2 perc": "at most 2 min",
     "2–5 perc": "2–5 min",
     "több mint 5 perc átlagos késés": "more than 5 min average delay",
-    "élő jármű (elmúlt 3 perc)": "live vehicle (last 3 minutes)"
+    "élő jármű (elmúlt 3 perc)": "live vehicle (last 3 minutes)",
+    "Az adatok :ido-kor frissültek.": "Data as of :ido.",
+    "Frissítés": "Refresh"
 }

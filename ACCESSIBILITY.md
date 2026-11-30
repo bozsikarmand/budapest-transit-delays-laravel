@@ -15,7 +15,7 @@ A Késésfigyelő célja, hogy mindenki használhassa: billentyűzettel, képern
   - az AI-asszisztens párbeszédablaka megtartja a fókuszt, Escape-re bezárul.
 - **Az állapotot nem csak szín jelzi:** a késési kategória szövegesen is megjelenik.
 - **A felhasználót nem zavarja időzítés:**
-  - az automatikus frissítés szünetel, amíg a felhasználó az oldalon dolgozik;
+  - látható lapon nincs automatikus újratöltés, mert az megszakítaná a képernyőolvasót; a kezdőlapon „Frissítés” link jelzi az adatok idejét;
   - csökkentett mozgás beállításnál nincs animáció.
 
 A részletes audit, a kiinduló állapot és a javítások listája: [docs/a11y/baseline.md](docs/a11y/baseline.md).

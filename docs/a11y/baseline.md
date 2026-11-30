@@ -35,7 +35,7 @@ Az automatikus mérés csak a hibák egy részét látja. A kódátnézés tová
 | Fókusz | `:focus-visible` körvonal 3 px-es kiemelőszínnel mindkét témában | 2.4.7, 2.4.11 |
 | Ikonok | Az összes díszítő emoji `aria-hidden="true"` | 1.1.1 |
 | AI-párbeszéd | `role="dialog"`, `aria-modal`, `aria-labelledby`, fókuszcsapda, Escape, fókusz-visszaadás, `role="log"` és `aria-live="polite"` az üzenetekre, rejtett címke az inputon | 2.1.2, 2.4.3, 4.1.3 |
-| Időzítés | Az automatikus újratöltés szünetel, amíg a fókusz űrlapelemen van, a párbeszéd nyitva van vagy a lap a háttérben fut; csökkentett mozgásnál az üzemidő másodpercenként frissül | 2.2.1, 2.2.2 |
+| Időzítés | Látható lapon nincs automatikus újratöltés (az Orca-bejárás szerint felolvasás közben megszakította a képernyőolvasót); helyette „Frissítés” link az utolsó frissítés idejével, és frissítés, ha a felhasználó másik lapról tér vissza; csökkentett mozgásnál az üzemidő másodpercenként frissül | 2.2.1, 2.2.2 |
 | Táblázatok | A görgethető táblázat billentyűzettel elérhető régió, `th scope` | 2.1.1, 1.3.1 |
 | Diagramok | `role="img"` leírással, és minden diagram alatt lenyitható adattábla | 1.1.1 |
 | Térkép | 24 × 24 px-es járműjelölők; a megállók és a járművek szöveges táblázatban is elérhetők, az állapot szóval is szerepel; a több ezer jelölő nem kerül a tab-sorrendbe | 1.1.1, 1.4.1, 2.5.8 |

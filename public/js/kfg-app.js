@@ -39,20 +39,17 @@
   setInterval(tick, reduce ? 1000 : 50); // ezredmp-frissites
 })();
 
-/* ----- 60 mp-es auto-frissites (a kezdolap kartyai/tablai) ----- */
+/* ----- Frissites a kezdolapon ----- */
 (function () {
   if (!document.body.hasAttribute('data-autorefresh')) return;
-  // Az ujratoltes elvenne a fokuszt es bezarna a dialogot (WCAG 2.2.1, 3.2.5):
-  // csak akkor frissit, ha a lap latszik, nincs nyitott dialogus es a fokusz
-  // nem ul urlapelemen vagy a navigacioban.
-  setInterval(function () {
-    if (document.hidden) return;
-    var dlg = document.getElementById('kfg-ai-dialog');
-    if (dlg && !dlg.hidden) return;
-    var a = document.activeElement;
-    if (a && a !== document.body && a.id !== 'kfg-main') return;
-    location.reload();
-  }, 60000);
+  // Latható lapon NINCS automatikus ujratoltes (WCAG 2.2.1, 3.2.5): a
+  // kepernyoolvaso felolvasas kozben nem jelez, igy barmilyen idozitett reload
+  // felbeszakitana. A lap akkor frissul magatol, ha a felhasznalo masik laprol
+  // ter vissza es az adat 60 mp-nel regebbi; egyebkent a "Frissites" link.
+  var loadedAt = Date.now();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - loadedAt > 60000) location.reload();
+  });
 })();
 
 /* ----- AI-asszisztens ----- */

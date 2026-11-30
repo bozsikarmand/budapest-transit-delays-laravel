@@ -181,6 +181,12 @@ body {
         @apply m-0 opacity-90;
         max-width: 75ch;
     }
+    .kfg-hero .kfg-hero-meta {
+        @apply mt-2 text-[13px];
+    }
+    .kfg-hero .kfg-hero-meta a {
+        @apply text-white underline font-semibold;
+    }
 
     /* ----- Régiók (kártyák) ----- */
     .kfg-region {

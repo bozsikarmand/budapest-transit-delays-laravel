@@ -7,6 +7,7 @@
 <div class="kfg-hero">
     <h1>{{ __('Késésfigyelő') }}</h1>
     <p>{{ __('A rendszer percenként gyűjti a budapesti közösségi közlekedés valós idejű adatait (BKK GTFS-RT), és azt mutatja meg, hogy melyik vonalon, mikor romlik el a menetrend – és mennyi plusz várakozást jelent ez az utasnak. Adatforrás: BKK Zrt., CC BY 4.0.') }}</p>
+    <p class="kfg-hero-meta">{{ __('Az adatok :ido-kor frissültek.', ['ido' => now('Europe/Budapest')->format('H:i')]) }} <a href="{{ url()->current() }}">{{ __('Frissítés') }}</a></p>
 </div>
 
 <div class="kfg-region">
