@@ -52,7 +52,16 @@ Az automatikus mérés csak a hibák egy részét látja. A kódátnézés tová
 
 Az élő mérés 2026-11-30-án készült, mind a 9 oldalon, mindkét témában, 702 járművel és 552 megállóval a térképen (`tests/a11y/reports/live-after.json`). Az első élő mérés még a naptár táblázatát jelezte, ezt külön javítottuk.
 
-**Még hátra van:** kézi bejárás Orca képernyőolvasóval, valamint Lighthouse-pontszám előtte és utána.
+**Lighthouse 12** (akadálymentességi kategória, világos téma):
+
+| Oldal | Előtte | Utána |
+|---|---|---|
+| `/elemzes` | 95 (színkontraszt) | 100 |
+| a többi 8 oldal | 100 | 100 |
+
+A Lighthouse csak az alapértelmezett, világos témát méri, és a célterület méretét nem pontozza. Ezért adott majdnem mindenhol 100-at már a javítás előtt is, holott az axe a sötét témában és a térképen több mint ezer súlyos hibát talált. Emiatt a mérés alapja a két témát vizsgáló axe-audit, a Lighthouse csak kiegészítés.
+
+**Még hátra van:** kézi bejárás Orca képernyőolvasóval.
 
 ## Regresszióvédelem
 
