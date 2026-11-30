@@ -47,26 +47,22 @@ class GtfsStaticLoader
                 $feedVersion = $this->feedVersion($files['feed_info.txt']);
             }
 
-            // Regi adat torlese gyerek->szulo sorrendben
-            DB::transaction(function () use ($files) {
-                DB::table('kfg_st_stop_time')->delete();
-                DB::table('kfg_st_trip')->delete();
-                DB::table('kfg_st_stop')->delete();
-                DB::table('kfg_st_route')->delete();
-                DB::table('kfg_st_calendar_dates')->delete();
-                DB::table('kfg_st_calendar')->delete();
+            // PostgreSQL-en egyetlen tranzakcio: az olvasok a betoltes vegeig a
+            // regi menetrendet latjak (MVCC), igy a feluleten nincs ures ablak.
+            // SQLite-on a perceken at nyitott irotranzakcio blokkolna a
+            // percenkenti gyujtest, ott marad a ket lepes.
+            if (DB::connection()->getDriverName() === 'sqlite') {
+                DB::transaction(fn () => $this->replaceBaseTables($files));
+                $this->resolveChosenRoutes();
+                $nStopTimes = DB::transaction(fn () => $this->loadStopTimesFiltered($files['stop_times.txt']));
+            } else {
+                $nStopTimes = DB::transaction(function () use ($files) {
+                    $this->replaceBaseTables($files);
+                    $this->resolveChosenRoutes();
 
-                $this->loadRoutes($files['routes.txt']);
-                $this->loadTrips($files['trips.txt']);
-                $this->loadStops($files['stops.txt']);
-                $this->loadCalendar($files['calendar.txt'] ?? null);
-                $this->loadCalendarDates($files['calendar_dates.txt'] ?? null);
-            });
-
-            // Kivalasztott vonalak route_id feloldasa a stop_times ELOTT
-            $this->resolveChosenRoutes();
-
-            $nStopTimes = DB::transaction(fn () => $this->loadStopTimesFiltered($files['stop_times.txt']));
+                    return $this->loadStopTimesFiltered($files['stop_times.txt']);
+                });
+            }
 
             $counts = [
                 'routes' => DB::table('kfg_st_route')->count(),
@@ -396,6 +392,28 @@ class GtfsStaticLoader
      * Elotag-ellenorzes (az elso vesszoig), CSV-parse nelkul dobja a tobbit.
      * Visszater: beillesztett sorok szama. 0 = kivetel (csendes nulla tilott).
      */
+    /**
+     * Regi statikus adat torlese (gyerek->szulo sorrendben) es az alaptablak
+     * betoltese; a kivalasztott vonalak feloldasa a stop_times ELOTT kell.
+     *
+     * @param  array<string, string>  $files
+     */
+    private function replaceBaseTables(array $files): void
+    {
+        DB::table('kfg_st_stop_time')->delete();
+        DB::table('kfg_st_trip')->delete();
+        DB::table('kfg_st_stop')->delete();
+        DB::table('kfg_st_route')->delete();
+        DB::table('kfg_st_calendar_dates')->delete();
+        DB::table('kfg_st_calendar')->delete();
+
+        $this->loadRoutes($files['routes.txt']);
+        $this->loadTrips($files['trips.txt']);
+        $this->loadStops($files['stops.txt']);
+        $this->loadCalendar($files['calendar.txt'] ?? null);
+        $this->loadCalendarDates($files['calendar_dates.txt'] ?? null);
+    }
+
     private function loadStopTimesFiltered(string $content): int
     {
         $trips = DB::table('kfg_st_trip as t')
