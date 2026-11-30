@@ -44,15 +44,15 @@ Az automatikus mérés csak a hibák egy részét látja. A kódátnézés tová
 
 ## Eredmény
 
-**Helyi példány adat nélkül** (2026-11-30): 0 kritikus, 0 súlyos, 0 közepes és 0 kisebb axe-hiba mind a 9 oldalon, mindkét témában.
+| | Előtte | Utána |
+|---|---|---|
+| Súlyos axe-hibák, élő oldal (valós adattal) | 1126 | 0 |
+| Súlyos axe-hibák, helyi példány adat nélkül | 42 | 0 |
+| Billentyűzetes ellenőrzések (`tests/a11y/keyboard.mjs`) | | 13 / 13 |
 
-A billentyűzetes ellenőrzés (`tests/a11y/keyboard.mjs`) mind a 13 pontja teljesül: ugrólink, párbeszéd-fókuszcsapda, Escape, fókusz-visszaadás, mobilmenü.
+Az élő mérés 2026-11-30-án készült, mind a 9 oldalon, mindkét témában, 702 járművel és 552 megállóval a térképen (`tests/a11y/reports/live-after.json`). Az első élő mérés még a naptár táblázatát jelezte, ezt külön javítottuk.
 
-**Még hátra van:**
-
-- Újramérés az élő oldalon, valós adattal, a telepítés után.
-- Kézi bejárás Orca képernyőolvasóval.
-- Lighthouse-pontszám előtte és utána.
+**Még hátra van:** kézi bejárás Orca képernyőolvasóval, valamint Lighthouse-pontszám előtte és utána.
 
 ## Regresszióvédelem
 

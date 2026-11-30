@@ -1,7 +1,7 @@
 {
  "base": "https://kesesfigyelo-laravel.armands.dev",
  "label": "live-after",
- "at": "2026-11-30T19:48:27.775Z",
+ "at": "2026-11-30T19:54:31.407Z",
  "tags": [
   "wcag2a",
   "wcag2aa",
@@ -106,23 +106,8 @@
    "path": "/naptar",
    "title": "Naptár",
    "theme": "light",
-   "violations": [
-    {
-     "id": "scrollable-region-focusable",
-     "impact": "serious",
-     "help": "Scrollable region must have keyboard access",
-     "wcag": [
-      "wcag2a",
-      "wcag211",
-      "wcag213"
-     ],
-     "nodes": 1,
-     "sample": [
-      ".kfg-table-wrap"
-     ]
-    }
-   ],
-   "passes": 25,
+   "violations": [],
+   "passes": 29,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -132,23 +117,8 @@
    "path": "/naptar",
    "title": "Naptár",
    "theme": "dark",
-   "violations": [
-    {
-     "id": "scrollable-region-focusable",
-     "impact": "serious",
-     "help": "Scrollable region must have keyboard access",
-     "wcag": [
-      "wcag2a",
-      "wcag211",
-      "wcag213"
-     ],
-     "nodes": 1,
-     "sample": [
-      ".kfg-table-wrap"
-     ]
-    }
-   ],
-   "passes": 25,
+   "violations": [],
+   "passes": 29,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
