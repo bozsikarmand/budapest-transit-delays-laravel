@@ -1,0 +1,459 @@
+{
+ "base": "https://kesesfigyelo-laravel.armands.dev",
+ "label": "baseline",
+ "at": "2026-11-30T18:45:45.620Z",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "results": [
+  {
+   "path": "/",
+   "title": "Áttekintő",
+   "theme": "light",
+   "violations": [],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/",
+   "title": "Áttekintő",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 10,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active",
+      ".kfg-card:nth-child(1) > .kfg-card-value"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/vonal",
+   "title": "Vonal részletesen",
+   "theme": "light",
+   "violations": [],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/vonal",
+   "title": "Vonal részletesen",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    }
+   ],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/terkep",
+   "title": "Térkép",
+   "theme": "light",
+   "violations": [
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "wcag": [
+      "wcag22aa",
+      "wcag258"
+     ],
+     "nodes": 538,
+     "sample": [
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(3)",
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(6)",
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(8)"
+     ]
+    }
+   ],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch",
+    "link-in-text-block"
+   ]
+  },
+  {
+   "path": "/terkep",
+   "title": "Térkép",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "wcag": [
+      "wcag22aa",
+      "wcag258"
+     ],
+     "nodes": 538,
+     "sample": [
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(3)",
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(6)",
+      ".leaflet-marker-icon.kfg-vehicle-marker[role=\"button\"]:nth-child(8)"
+     ]
+    }
+   ],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch",
+    "link-in-text-block"
+   ]
+  },
+  {
+   "path": "/osszehasonlitas",
+   "title": "Összehasonlítás",
+   "theme": "light",
+   "violations": [],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/osszehasonlitas",
+   "title": "Összehasonlítás",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    }
+   ],
+   "passes": 25,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/naptar",
+   "title": "Naptár",
+   "theme": "light",
+   "violations": [
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "wcag": [
+      "wcag2a",
+      "wcag211",
+      "wcag213"
+     ],
+     "nodes": 1,
+     "sample": [
+      ".kfg-table-wrap"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/naptar",
+   "title": "Naptár",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "wcag": [
+      "wcag2a",
+      "wcag211",
+      "wcag213"
+     ],
+     "nodes": 1,
+     "sample": [
+      ".kfg-table-wrap"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/elemzes",
+   "title": "Elemzés",
+   "theme": "light",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 4,
+     "sample": [
+      ".kfg-caption-header",
+      ".kfg-caption-header > strong:nth-child(1)",
+      "em"
+     ]
+    }
+   ],
+   "passes": 21,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch",
+    "th-has-data-cells"
+   ]
+  },
+  {
+   "path": "/elemzes",
+   "title": "Elemzés",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 9,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active",
+      ".kfg-region:nth-child(5) > .kfg-region-body > .kfg-export"
+     ]
+    }
+   ],
+   "passes": 21,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch",
+    "th-has-data-cells"
+   ]
+  },
+  {
+   "path": "/adatminoseg",
+   "title": "Adatminőség",
+   "theme": "light",
+   "violations": [],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/adatminoseg",
+   "title": "Adatminőség",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 11,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active",
+      "#kfg-uptime"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/haromnap",
+   "title": "3 nap egyben",
+   "theme": "light",
+   "violations": [],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/haromnap",
+   "title": "3 nap egyben",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/funkciok",
+   "title": "Funkciók",
+   "theme": "light",
+   "violations": [
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "wcag": [
+      "wcag2a",
+      "wcag211",
+      "wcag213"
+     ],
+     "nodes": 1,
+     "sample": [
+      ".kfg-region:nth-child(3) > .kfg-region-body > .kfg-table-wrap"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  },
+  {
+   "path": "/funkciok",
+   "title": "Funkciók",
+   "theme": "dark",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "wcag": [
+      "wcag2aa",
+      "wcag143"
+     ],
+     "nodes": 2,
+     "sample": [
+      "#kfg-nav > .kfg-nav-brand",
+      ".active"
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "help": "Scrollable region must have keyboard access",
+     "wcag": [
+      "wcag2a",
+      "wcag211",
+      "wcag213"
+     ],
+     "nodes": 1,
+     "sample": [
+      ".kfg-region:nth-child(3) > .kfg-region-body > .kfg-table-wrap"
+     ]
+    }
+   ],
+   "passes": 22,
+   "incomplete": [
+    "color-contrast",
+    "label-content-name-mismatch"
+   ]
+  }
+ ]
+}

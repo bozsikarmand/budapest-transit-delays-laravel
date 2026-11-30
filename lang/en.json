@@ -333,5 +333,21 @@
     "✗ hiba": "✗ error",
     "⬇ CSV-export": "⬇ CSV export",
     "🌐 Hálózati átlag": "🌐 Network average",
-    "🟢 ≤2 perc   🟡 2–5 perc   🔴 >5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)": "🟢 ≤2 min   🟡 2–5 min   🔴 >5 min average delay · 🚌 = live vehicle (last 3 min)"
+    "🟢 ≤2 perc   🟡 2–5 perc   🔴 >5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)": "🟢 ≤2 min   🟡 2–5 min   🔴 >5 min average delay · 🚌 = live vehicle (last 3 min)",
+    "Kérdés az AI asszisztensnek": "Question for the AI assistant",
+    "Ugrás a tartalomra": "Skip to content",
+    "(új lapon nyílik)": "(opens in a new tab)",
+    "Válasz készül…": "Preparing an answer…",
+    "Térkép: megállók átlagos késése és élő járművek": "Map: average delay per stop and live vehicles",
+    "A térkép adatai szövegesen, táblázatban is elérhetők alább.": "The map data is also available as text in the tables below.",
+    "Megállók átlagos késése ma, szövegesen": "Average delay per stop today, as text",
+    "Állapot": "Status",
+    "pontos (≤2 perc)": "on time (≤2 min)",
+    "kisebb késés (2–5 perc)": "minor delay (2–5 min)",
+    "jelentős késés (>5 perc)": "major delay (>5 min)",
+    "Élő járművek vonalanként (elmúlt 3 perc)": "Live vehicles per line (last 3 minutes)",
+    "Járművek száma": "Number of vehicles",
+    "Az adatok a diagram alatti táblázatban.": "The data is in the table below the chart.",
+    "Adatok táblázatban": "Data as a table",
+    "Címke": "Label"
 }

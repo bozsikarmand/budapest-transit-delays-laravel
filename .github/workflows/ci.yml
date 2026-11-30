@@ -1,0 +1,48 @@
+# PHPUnit + akadalymentessegi regresszioteszt (axe-core, WCAG 2.2 AA) minden pushra.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, zip, intl
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the app (Docker, empty SQLite database)
+        run: |
+          docker compose -p kfg-ci up -d --build
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8000/ && exit 0; sleep 2; done
+          docker compose -p kfg-ci logs --tail 80; exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: tests/a11y
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: axe-core audit of all pages, light and dark theme
+        working-directory: tests/a11y
+        run: BASE_URL=http://localhost:8000 node audit.mjs ci
+      - name: Keyboard and focus checks
+        working-directory: tests/a11y
+        run: BASE_URL=http://localhost:8000 node keyboard.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-report
+          path: tests/a11y/reports/

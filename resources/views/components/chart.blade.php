@@ -11,7 +11,35 @@
     {{-- a cimet a hivo oldalon escape-elt attributumkadj kapja (title="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
     <h2>{!! $title !!}</h2>
     <div class="kfg-region-body">
-        <canvas class="kfg-chart" id="{{ $id }}" height="260"></canvas>
+        {{-- 1.1.1: a diagram kepkent jelenik meg, az adatai tablazatban is elerhetok --}}
+        <canvas class="kfg-chart" id="{{ $id }}" height="260" role="img"
+                aria-label="{{ html_entity_decode(strip_tags($title)) }}. {{ __('Az adatok a diagram alatti táblázatban.') }}"></canvas>
+        @php($chartSets = collect($datasets))
+        <details class="kfg-chart-data">
+            <summary>{{ __('Adatok táblázatban') }}</summary>
+            <div class="kfg-table-wrap" tabindex="0" role="region" aria-label="{{ html_entity_decode(strip_tags($title)) }}">
+                <table class="kfg-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="sr-only">{{ __('Címke') }}</span></th>
+                            @foreach($chartSets as $ds)
+                                <th scope="col">{{ $ds['label'] }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(collect($labels)->values() as $li => $lab)
+                            <tr>
+                                <th scope="row">{{ $lab }}</th>
+                                @foreach($chartSets as $ds)
+                                    <td class="num">{{ collect($ds['data'])->values()[$li] ?? '–' }}</td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </details>
     </div>
     @if(!empty($caption))
         {{-- a hivo oldalon mar escape-elt attributum (caption="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}

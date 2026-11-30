@@ -7,12 +7,13 @@
     {{-- a cimet a hivo oldalon escape-elt attributumkadj kapja (title="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
     <h2>{!! $title !!}</h2>
     <div class="kfg-region-body">
-        <div class="kfg-table-wrap">
+        {{-- 2.1.1: gorgetheto tablazat billentyuzettel is elerheto --}}
+        <div class="kfg-table-wrap" tabindex="0" role="region" aria-label="{{ html_entity_decode(strip_tags($title)) }}">
             <table class="kfg-table">
                 <thead>
                     <tr>
                         @foreach($headers as $h)
-                            <th>{{ $h }}</th>
+                            <th scope="col">{{ $h }}</th>
                         @endforeach
                     </tr>
                 </thead>

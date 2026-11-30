@@ -11,12 +11,32 @@
     <h2>{{ __('Hol késnek a járatok? – térkép') }}</h2>
     <div class="kfg-region-body">
         <p class="kfg-caption-header">{!! __('A térkép két dolgot mutat egyszerre: a <strong>járművek élő helyzetét</strong> az elmúlt 3 percben (pontok) és azt, hogy <strong>melyik megállóban mennyit késnek</strong> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.') !!}</p>
-        <div id="kfg-map"></div>
+        <div id="kfg-map" aria-label="{{ __('Térkép: megállók átlagos késése és élő járművek') }}" aria-describedby="kfg-map-alt-note"></div>
         <p class="kfg-small kfg-muted" style="margin:10px 0 0">
             {{ __('🟢 ≤2 perc   🟡 2–5 perc   🔴 >5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)') }}
         </p>
+        <p id="kfg-map-alt-note" class="kfg-small kfg-muted" style="margin:6px 0 0">{{ __('A térkép adatai szövegesen, táblázatban is elérhetők alább.') }}</p>
     </div>
 </div>
+
+{{-- 1.1.1, 1.4.1, 2.1.1: a terkep szoveges, billentyuzettel bejarhato megfeleloje --}}
+<x-table
+    title="{{ __('Megállók átlagos késése ma, szövegesen') }}"
+    :headers="[__('Megálló'), __('Átlagos késés (perc)'), __('Állapot')]"
+    :rows="collect($stops)->sortByDesc('keses_perc')->values()->map(fn ($s) => [
+        $s['name'],
+        $s['keses_perc'],
+        $s['keses_perc'] <= 2 ? __('pontos (≤2 perc)') : ($s['keses_perc'] <= 5 ? __('kisebb késés (2–5 perc)') : __('jelentős késés (>5 perc)')),
+    ])->all()"
+    :numeric-cols="[1]"
+/>
+
+<x-table
+    title="{{ __('Élő járművek vonalanként (elmúlt 3 perc)') }}"
+    :headers="[__('Vonal'), __('Járművek száma')]"
+    :rows="collect($vehicles)->groupBy(fn ($v) => strtok(trim($v['tooltip'] ?? '') ?: '?', ' '))->map(fn ($g, $line) => [$line, $g->count()])->sortByDesc(1)->values()->all()"
+    :numeric-cols="[1]"
+/>
 @endsection
 
 @push('scripts')
@@ -55,8 +75,8 @@
         return L.divIcon({
             className: 'kfg-vehicle-marker',
             html: '<span class="kfg-vehicle-glyph">' + glyph + '</span>',
-            iconSize: [20, 20],
-            iconAnchor: [10, 10],
+            iconSize: [24, 24], // 2.5.8: legalabb 24x24 px-es celterulet
+            iconAnchor: [12, 12],
         });
     }
     var busIcon = jarmuIcon('&#128652;');   // busz
@@ -64,7 +84,9 @@
     var vehicles = @json($vehicles);
     vehicles.forEach(function (v) {
         var icon = (v.route_type === 0 || v.route_type === 1) ? railIcon : busIcon;
-        L.marker([v.lat, v.lon], { icon: icon }).addTo(map).bindTooltip(v.tooltip || {{ \Illuminate\Support\Js::from(__('jármű')) }});
+        // keyboard:false: a jarmuvek a lenti tablazatban is elerhetok, igy a sok
+        // ezer jelolo nem kerul a tab-sorrendbe (2.4.3; 2.5.8 egyenerteku vezerlo)
+        L.marker([v.lat, v.lon], { icon: icon, keyboard: false }).addTo(map).bindTooltip(v.tooltip || {{ \Illuminate\Support\Js::from(__('jármű')) }});
     });
 })();
 </script>

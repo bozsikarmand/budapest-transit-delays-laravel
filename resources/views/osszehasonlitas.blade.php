@@ -7,18 +7,19 @@
 
 <form class="kfg-filter" method="get" action="{{ route('osszehasonlitas') }}">
     <label for="a">{{ __('A vonal') }}</label>
-    <select id="a" name="a" onchange="this.form.submit()">
+    <select id="a" name="a">
         @foreach($lov as $short => $rid)
             <option value="{{ $rid }}" {{ $rid === $routeA ? 'selected' : '' }}>{{ $short }}</option>
         @endforeach
     </select>
     <label for="b">{{ __('B vonal') }}</label>
-    <select id="b" name="b" onchange="this.form.submit()">
+    <select id="b" name="b">
         @foreach($lov as $short => $rid)
             <option value="{{ $rid }}" {{ $rid === $routeB ? 'selected' : '' }}>{{ $short }}</option>
         @endforeach
     </select>
-    <noscript><button type="submit">{{ __('Összehasonlítás') }}</button></noscript>
+    {{-- 3.2.2: a valasztas onmagaban nem tolt be uj oldalt --}}
+    <button type="submit">{{ __('Összehasonlítás') }}</button>
 </form>
 
 <x-chart

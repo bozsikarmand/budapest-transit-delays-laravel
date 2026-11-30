@@ -28,14 +28,31 @@
     el.textContent = (nap > 0 ? nap + ' ' + dLabel + ' ' : '') + ora + ' ' + hLabel + ' '
       + perc + ' ' + mLabel + ' ' + mp + ' ' + sLabel + ' ' + ezred + ' ' + msLabel;
   }
+  // Mozgascsokkentes (WCAG 2.2.2): prefers-reduced-motion eseten masodpercenkent,
+  // ezredmasodperc nelkul frissul.
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    var baseTick = tick;
+    tick = function () { baseTick(); el.textContent = el.textContent.replace(/ \d+ [^ ]+$/, ''); };
+  }
   tick();
-  setInterval(tick, 50); // ezredmp-frissites
+  setInterval(tick, reduce ? 1000 : 50); // ezredmp-frissites
 })();
 
 /* ----- 60 mp-es auto-frissites (a kezdolap kartyai/tablai) ----- */
 (function () {
   if (!document.body.hasAttribute('data-autorefresh')) return;
-  setInterval(function () { location.reload(); }, 60000);
+  // Az ujratoltes elvenne a fokuszt es bezarna a dialogot (WCAG 2.2.1, 3.2.5):
+  // csak akkor frissit, ha a lap latszik, nincs nyitott dialogus es a fokusz
+  // nem ul urlapelemen vagy a navigacioban.
+  setInterval(function () {
+    if (document.hidden) return;
+    var dlg = document.getElementById('kfg-ai-dialog');
+    if (dlg && !dlg.hidden) return;
+    var a = document.activeElement;
+    if (a && a !== document.body && a.id !== 'kfg-main') return;
+    location.reload();
+  }, 60000);
 })();
 
 /* ----- AI-asszisztens ----- */
@@ -58,8 +75,36 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
+  var lastFocus = null;
+
+  function focusables() {
+    return Array.prototype.filter.call(
+      dialog.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])'),
+      function (n) { return !n.disabled && n.offsetParent !== null; });
+  }
+
+  function close() {
+    dialog.classList.remove('open');
+    dialog.hidden = true;
+    fab.setAttribute('aria-expanded', 'false');
+    (lastFocus || fab).focus();
+  }
+
+  dialog.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables();
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
   function open() {
+    lastFocus = document.activeElement;
+    dialog.hidden = false;
     dialog.classList.add('open');
+    fab.setAttribute('aria-expanded', 'true');
     if (!welcomed) {
       welcomed = true;
       addMsg('assistant', (window.KFG_I18N && window.KFG_I18N.aiGreeting)
@@ -69,9 +114,7 @@
   }
 
   fab.addEventListener('click', open);
-  document.getElementById('kfg-ai-close').addEventListener('click', function () {
-    dialog.classList.remove('open');
-  });
+  document.getElementById('kfg-ai-close').addEventListener('click', close);
 
   var quick = document.querySelector('.kfg-ai-quick');
   if (quick) {
@@ -93,6 +136,7 @@
 
     var thinking = document.createElement('div');
     thinking.className = 'kfg-ai-msg bot';
+    thinking.setAttribute('aria-label', (window.KFG_I18N && window.KFG_I18N.aiThinking) || 'Válasz készül…');
     thinking.textContent = '…';
     messages.appendChild(thinking);
 
@@ -126,8 +170,14 @@
     if (!nav || !toggle) return;
 
     function setOpen(open) {
+        var wasOpen = nav.classList.contains('open');
         nav.classList.toggle('open', open);
         if (backdrop) backdrop.classList.toggle('show', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && !wasOpen) {
+            var first = nav.querySelector('a, button');
+            if (first) first.focus();
+        }
     }
 
     toggle.addEventListener('click', function () {
@@ -140,6 +190,9 @@
         a.addEventListener('click', function () { setOpen(false); });
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') setOpen(false);
+        if (e.key === 'Escape' && nav.classList.contains('open')) {
+            setOpen(false);
+            toggle.focus();
+        }
     });
 })();

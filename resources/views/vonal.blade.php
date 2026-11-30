@@ -7,12 +7,13 @@
 
 <form class="kfg-filter" method="get" action="{{ route('vonal') }}">
     <label for="vonal">{{ __('Vonal') }}</label>
-    <select id="vonal" name="vonal" onchange="this.form.submit()">
+    <select id="vonal" name="vonal">
         @foreach($lov as $short => $rid)
             <option value="{{ $rid }}" {{ $rid === $routeId ? 'selected' : '' }}>{{ $short }}</option>
         @endforeach
     </select>
-    <noscript><button type="submit">{{ __('Betöltés') }}</button></noscript>
+    {{-- 3.2.2: a valasztas onmagaban nem tolt be uj oldalt --}}
+    <button type="submit">{{ __('Betöltés') }}</button>
 </form>
 
 <x-chart
