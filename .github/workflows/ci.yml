@@ -9,12 +9,17 @@ jobs:
   phpunit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: pdo_sqlite, zip, intl
           coverage: none
+      # a nezetek @vite-ot hasznalnak, a public/build nincs verziokezelve
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund && npm run build
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test
@@ -22,13 +27,13 @@ jobs:
   a11y:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Start the app (Docker, empty SQLite database)
         run: |
           docker compose -p kfg-ci up -d --build
           for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8000/ && exit 0; sleep 2; done
           docker compose -p kfg-ci logs --tail 80; exit 1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - working-directory: tests/a11y
@@ -41,7 +46,7 @@ jobs:
       - name: Keyboard and focus checks
         working-directory: tests/a11y
         run: BASE_URL=http://localhost:8000 node keyboard.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: a11y-report
