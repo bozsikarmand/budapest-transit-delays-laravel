@@ -11,19 +11,19 @@
         @if(empty($days))
             <p class="kfg-muted" style="margin:0">{{ __('Még nincs napi pontszám – az első napi aggregáció után itt jelenik meg a naptár.') }}</p>
         @else
-            <div class="kfg-table-wrap">
+            <div class="kfg-table-wrap" tabindex="0" role="region" aria-label="{{ __('Vonalankénti napi pontszám') }}">
                 <table class="kfg-table kfg-cal-matrix">
                     <thead>
                         <tr>
-                            <th>{{ __('Vonal') }}</th>
+                            <th scope="col">{{ __('Vonal') }}</th>
                             @foreach($days as $day)
-                                <th class="{{ $headers[$day]->hetvege ? 'kfg-hetvege' : '' }}">{{ $headers[$day]->cimke }}</th>
+                                <th scope="col" class="{{ $headers[$day]->hetvege ? 'kfg-hetvege' : '' }}">{{ $headers[$day]->cimke }}</th>
                             @endforeach
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="kfg-halozat">
-                            <th style="text-align:left">{{ __('🌐 Hálózati átlag') }}</th>
+                            <th scope="row" style="text-align:left">{{ __('🌐 Hálózati átlag') }}</th>
                             @foreach($days as $day)
                                 @php $atlag = $networkAvg[$day] ?? null; @endphp
                                 <td @if($atlag !== null) class="{{ $atlag >= 90 ? 'kfg-jol' : ($atlag >= 70 ? 'kfg-kozepes' : 'kfg-rossz') }}" title="{{ __('Hálózati átlag: :atlag pont', ['atlag' => $atlag]) }}" @endif>
@@ -33,7 +33,7 @@
                         </tr>
                         @foreach($matrix as $vonal => $napok)
                             <tr>
-                                <th style="text-align:left">{{ $vonal }}</th>
+                                <th scope="row" style="text-align:left">{{ $vonal }}</th>
                                 @foreach($days as $day)
                                     @php $cell = $napok[$day] ?? null; @endphp
                                     <td @if($cell) class="{{ $cell->css_class }}" title="{{ $cell->title }}" @endif>
