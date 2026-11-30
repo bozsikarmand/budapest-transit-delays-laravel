@@ -61,7 +61,18 @@ Az élő mérés 2026-11-30-án készült, mind a 9 oldalon, mindkét témában,
 
 A Lighthouse csak az alapértelmezett, világos témát méri, és a célterület méretét nem pontozza. Ezért adott majdnem mindenhol 100-at már a javítás előtt is, holott az axe a sötét témában és a térképen több mint ezer súlyos hibát talált. Emiatt a mérés alapja a két témát vizsgáló axe-audit, a Lighthouse csak kiegészítés.
 
-**Még hátra van:** kézi bejárás Orca képernyőolvasóval.
+## Kézi bejárás Orca képernyőolvasóval (Ubuntu, Chrome)
+
+Az automatikus tesztek után kézi bejárás következett. Ez négy problémát talált, amit egyik szkenner sem jelzett:
+
+| Probléma | Javítás |
+|---|---|
+| A kezdőlap percenkénti újratöltése felolvasás közben megszakította az Orcát (fehér villanás, a felolvasás leállt). | Látható lapon nincs automatikus újratöltés; „Frissítés” link az adatok idejével. |
+| A számkártyák egyetlen szövegtömbként hangzottak el, minden címke kétszer; az 50 ms-onként változó üzemidő zavarta a felolvasást. | Lista és címsorok; az üzemidő helyett a kezdő időpont hangzik el. |
+| A díszítő ikonokat és a hosszú tizedes számokat szó szerint felolvasta. | Ikonok `aria-hidden`, számok egy tizedesre. |
+| A diagramokat nem olvasta fel, a lenyitható adattáblát nem nyitotta ki. | Szöveges összefoglaló adatsoronként (legkisebb, legnagyobb, utolsó érték); `aria-expanded` állapotú gomb nyitja az adattáblát. |
+
+A javítások után a felhasználó megerősítette, hogy az Orca a kezdőlapot végigolvassa, a diagramok összefoglalóját felolvassa, és a táblázatok lenyithatók és bejárhatók.
 
 ## Regresszióvédelem
 

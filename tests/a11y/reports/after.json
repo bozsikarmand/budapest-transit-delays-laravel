@@ -1,7 +1,7 @@
 {
  "base": "http://localhost:8000",
  "label": "after",
- "at": "2026-11-30T18:54:48.809Z",
+ "at": "2026-11-30T21:35:37.735Z",
  "tags": [
   "wcag2a",
   "wcag2aa",
@@ -37,7 +37,7 @@
    "title": "Vonal részletesen",
    "theme": "light",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -48,7 +48,7 @@
    "title": "Vonal részletesen",
    "theme": "dark",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -85,7 +85,7 @@
    "title": "Összehasonlítás",
    "theme": "light",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -96,7 +96,7 @@
    "title": "Összehasonlítás",
    "theme": "dark",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -129,7 +129,7 @@
    "title": "Elemzés",
    "theme": "light",
    "violations": [],
-   "passes": 30,
+   "passes": 28,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -140,7 +140,7 @@
    "title": "Elemzés",
    "theme": "dark",
    "violations": [],
-   "passes": 30,
+   "passes": 28,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"

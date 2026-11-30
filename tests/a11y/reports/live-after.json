@@ -1,7 +1,7 @@
 {
  "base": "https://kesesfigyelo-laravel.armands.dev",
  "label": "live-after",
- "at": "2026-11-30T19:54:31.407Z",
+ "at": "2026-11-30T21:41:10.780Z",
  "tags": [
   "wcag2a",
   "wcag2aa",
@@ -37,7 +37,7 @@
    "title": "Vonal részletesen",
    "theme": "light",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -48,7 +48,7 @@
    "title": "Vonal részletesen",
    "theme": "dark",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -85,7 +85,7 @@
    "title": "Összehasonlítás",
    "theme": "light",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -96,7 +96,7 @@
    "title": "Összehasonlítás",
    "theme": "dark",
    "violations": [],
-   "passes": 32,
+   "passes": 30,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch"
@@ -129,7 +129,7 @@
    "title": "Elemzés",
    "theme": "light",
    "violations": [],
-   "passes": 29,
+   "passes": 27,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch",
@@ -141,7 +141,7 @@
    "title": "Elemzés",
    "theme": "dark",
    "violations": [],
-   "passes": 29,
+   "passes": 27,
    "incomplete": [
     "color-contrast",
     "label-content-name-mismatch",
