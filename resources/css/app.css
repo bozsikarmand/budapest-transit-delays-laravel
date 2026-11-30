@@ -201,7 +201,7 @@ body {
 
     /* ----- KPI kártyák ----- */
     .kfg-cards {
-        @apply grid gap-3;
+        @apply grid gap-3 list-none p-0 m-0;
         grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     }
     .kfg-card {
@@ -213,13 +213,13 @@ body {
         letter-spacing: -0.01em;
     }
     .kfg-card .kfg-card-title {
-        @apply text-[13px] text-muted mb-1.5;
+        @apply text-[13px] text-muted mb-1.5 mt-0 font-normal;
     }
     .kfg-card .kfg-card-value {
-        @apply text-[21px] font-bold text-brand-ink;
+        @apply text-[21px] font-bold text-brand-ink m-0;
     }
     .kfg-card .kfg-card-subtitle {
-        @apply text-[12.5px] text-muted mt-1.5;
+        @apply text-[12.5px] text-muted mt-1.5 mb-0;
     }
 
     /* ----- Táblázatok ----- */
@@ -232,11 +232,15 @@ body {
     .kfg-table th, .kfg-table td {
         @apply px-3 py-2 text-left border-b border-line whitespace-nowrap;
     }
-    .kfg-table th {
+    .kfg-table thead th {
         background: color-mix(in srgb, var(--kfg-brand) 8%, transparent);
         @apply font-semibold sticky top-0;
     }
-    .kfg-table tr:hover td {
+    /* sorfejlec (th scope=row): szemantikus, de cellanak latszik */
+    .kfg-table tbody th {
+        @apply font-normal;
+    }
+    .kfg-table tr:hover td, .kfg-table tbody tr:hover th {
         background: color-mix(in srgb, var(--kfg-brand) 5%, transparent);
     }
     .kfg-table td.num {

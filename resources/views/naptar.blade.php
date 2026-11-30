@@ -23,7 +23,7 @@
                     </thead>
                     <tbody>
                         <tr class="kfg-halozat">
-                            <th scope="row" style="text-align:left">{{ __('🌐 Hálózati átlag') }}</th>
+                            <th scope="row" style="text-align:left"><span aria-hidden="true">🌐</span> {{ __('Hálózati átlag') }}</th>
                             @foreach($days as $day)
                                 @php $atlag = $networkAvg[$day] ?? null; @endphp
                                 <td @if($atlag !== null) class="{{ $atlag >= 90 ? 'kfg-jol' : ($atlag >= 70 ? 'kfg-kozepes' : 'kfg-rossz') }}" title="{{ __('Hálózati átlag: :atlag pont', ['atlag' => $atlag]) }}" @endif>

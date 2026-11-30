@@ -13,7 +13,10 @@
         <p class="kfg-caption-header">{!! __('A térkép két dolgot mutat egyszerre: a <strong>járművek élő helyzetét</strong> az elmúlt 3 percben (pontok) és azt, hogy <strong>melyik megállóban mennyit késnek</strong> ma a járatok (a pirosabb nagyobb késést jelent). Így látható, hogy hol keletkezik a késés.') !!}</p>
         <div id="kfg-map" aria-label="{{ __('Térkép: megállók átlagos késése és élő járművek') }}" aria-describedby="kfg-map-alt-note"></div>
         <p class="kfg-small kfg-muted" style="margin:10px 0 0">
-            {{ __('🟢 ≤2 perc   🟡 2–5 perc   🔴 >5 perc átlagos késés · 🚌 = élő jármű (elmúlt 3 perc)') }}
+            <span aria-hidden="true">🟢</span> {{ __('legfeljebb 2 perc') }} ·
+            <span aria-hidden="true">🟡</span> {{ __('2–5 perc') }} ·
+            <span aria-hidden="true">🔴</span> {{ __('több mint 5 perc átlagos késés') }} ·
+            <span aria-hidden="true">🚌</span> {{ __('élő jármű (elmúlt 3 perc)') }}
         </p>
         <p id="kfg-map-alt-note" class="kfg-small kfg-muted" style="margin:6px 0 0">{{ __('A térkép adatai szövegesen, táblázatban is elérhetők alább.') }}</p>
     </div>

@@ -349,5 +349,12 @@
     "Járművek száma": "Number of vehicles",
     "Az adatok a diagram alatti táblázatban.": "The data is in the table below the chart.",
     "Adatok táblázatban": "Data as a table",
-    "Címke": "Label"
+    "Címke": "Label",
+    "megszakítás nélkül :ido óta": "uninterrupted since :ido",
+    "Mai hálózati pontszám:": "Today's network score:",
+    "Hálózati átlag": "Network average",
+    "legfeljebb 2 perc": "at most 2 min",
+    "2–5 perc": "2–5 min",
+    "több mint 5 perc átlagos késés": "more than 5 min average delay",
+    "élő jármű (elmúlt 3 perc)": "live vehicle (last 3 minutes)"
 }

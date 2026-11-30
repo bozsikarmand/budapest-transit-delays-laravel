@@ -21,13 +21,14 @@
                     @forelse($rows as $row)
                         <tr>
                             @foreach($row as $i => $cell)
-                                <td class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">
+                                {{-- az elso oszlop (vonal, megallo) sorfejlec: cellankent felolvassa, melyik sorrol van szo --}}
+                                <{{ $i === 0 ? 'th scope=row' : 'td' }} class="{{ in_array($i, $numericCols ?? []) ? 'num' : '' }}">
                                     @if(($headers[$i] ?? '') === __('Vonal') && $cell)
                                         <span class="kfg-line-badge">{{ $cell }}</span>
                                     @else
                                         {{ $cell ?? '–' }}
                                     @endif
-                                </td>
+                                </{{ $i === 0 ? 'th' : 'td' }}>
                             @endforeach
                         </tr>
                     @empty
@@ -37,7 +38,7 @@
             </table>
         </div>
         @if(!empty($export))
-            <a class="kfg-export" href="{{ route('export', ['report' => $export]) }}">{{ __('⬇ CSV-export') }}</a>
+            <a class="kfg-export" href="{{ route('export', ['report' => $export]) }}"><span aria-hidden="true">⬇</span> {{ __('CSV-export') }}<span class="sr-only">: {{ html_entity_decode(strip_tags($title)) }}</span></a>
         @endif
     </div>
     @if(!empty($caption))

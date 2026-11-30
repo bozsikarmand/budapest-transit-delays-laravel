@@ -12,19 +12,30 @@
 <div class="kfg-region">
     <h2>{{ __('Mai számok') }}</h2>
     <div class="kfg-region-body">
-        <div class="kfg-cards">
+        {{-- lista + h3: a kepernyoolvaso kartyankent, cimsorrol cimsorra is bejarhatja --}}
+        <ul class="kfg-cards" role="list">
             @foreach($kpis as $kpi)
-                <div class="kfg-card">
-                    <div class="kfg-card-title">{{ $kpi['cim'] }}</div>
-                    <div class="kfg-card-value"
-                         @if(isset($kpi['uptime']) && $kpi['uptime']['run_start'])
-                            id="kfg-uptime" data-run-start="{{ \Carbon\Carbon::parse($kpi['uptime']['run_start'], 'UTC')->toIso8601String() }}"
-                         @endif
-                    >{{ $kpi['ertek'] }}</div>
-                    <div class="kfg-card-subtitle">{{ $kpi['felirat'] }}</div>
-                </div>
+                @php
+                    $prefix = $kpi['cim'].' · ';
+                    $dup = str_starts_with($kpi['felirat'], $prefix);
+                    $isUptime = isset($kpi['uptime']) && $kpi['uptime']['run_start'];
+                @endphp
+                <li class="kfg-card">
+                    <h3 class="kfg-card-title">{{ $kpi['cim'] }}</h3>
+                    @if($isUptime)
+                        @php $runStart = \Carbon\Carbon::parse($kpi['uptime']['run_start'], 'UTC'); @endphp
+                        {{-- a szamlalo 50 ms-onkent valtozik: a kepernyoolvaso a kezdo idopontot kapja (4.1.3) --}}
+                        <p class="kfg-card-value">
+                            <span id="kfg-uptime" aria-hidden="true" data-run-start="{{ $runStart->toIso8601String() }}">{{ $kpi['ertek'] }}</span>
+                            <span class="sr-only">{{ __('megszakítás nélkül :ido óta', ['ido' => $runStart->copy()->setTimezone('Europe/Budapest')->format('Y-m-d H:i')]) }}</span>
+                        </p>
+                    @else
+                        <p class="kfg-card-value">{{ $kpi['ertek'] }}</p>
+                    @endif
+                    <p class="kfg-card-subtitle">@if($dup)<span aria-hidden="true">{{ $prefix }}</span>{{ substr($kpi['felirat'], strlen($prefix)) }}@else{{ $kpi['felirat'] }}@endif</p>
+                </li>
             @endforeach
-        </div>
+        </ul>
     </div>
 </div>
 
@@ -44,11 +55,11 @@
             <strong>{{ __('Tegnap összefoglalva') }}</strong>
             <p style="margin:8px 0 0">{{ __('Tegnap (:nap): átlagos medián késés :atlag perc. Legpontosabb: :legjobb (:legjobbPerc perc), legrosszabb: :legrosszabb (:legrosszabbPerc perc). Hiányzó járatok: :hianyzo, riasztások: :riasztas.', [
                 'nap' => $digest->nap,
-                'atlag' => $digest->atlag_median_perc ?? '–',
+                'atlag' => ($digest->atlag_median_perc !== null ? number_format((float) $digest->atlag_median_perc, 1, ',', ' ') : '–'),
                 'legjobb' => $digest->legjobb_vonal ?? '–',
-                'legjobbPerc' => $digest->legjobb_perc ?? '–',
+                'legjobbPerc' => ($digest->legjobb_perc !== null ? number_format((float) $digest->legjobb_perc, 1, ',', ' ') : '–'),
                 'legrosszabb' => $digest->legrosszabb_vonal ?? '–',
-                'legrosszabbPerc' => $digest->legrosszabb_perc ?? '–',
+                'legrosszabbPerc' => ($digest->legrosszabb_perc !== null ? number_format((float) $digest->legrosszabb_perc, 1, ',', ' ') : '–'),
                 'hianyzo' => $digest->hianyzo_jaratok ?? '–',
                 'riasztas' => $digest->riasztasok ?? '–',
             ]) }}</p>
@@ -66,7 +77,7 @@
             @php
                 $cls = $networkScore >= 90 ? 'kfg-jol' : ($networkScore >= 70 ? 'kfg-kozepes' : 'kfg-rossz');
             @endphp
-            <div class="kfg-badge {{ $cls }}" style="font-size:34px; padding:14px 30px;">{{ $networkScore }} / 100</div>
+            <div class="kfg-badge {{ $cls }}" style="font-size:34px; padding:14px 30px;"><span class="sr-only">{{ __('Mai hálózati pontszám:') }} </span>{{ $networkScore }} / 100</div>
         @else
             <p class="kfg-muted">{{ __('Még nincs mai pontszám – az órás aggregáció után jelenik meg.') }}</p>
         @endif
