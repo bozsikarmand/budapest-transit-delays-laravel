@@ -11,14 +11,44 @@
     {{-- a cimet a hivo oldalon escape-elt attributumkadj kapja (title="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}
     <h2>{!! $title !!}</h2>
     <div class="kfg-region-body">
-        {{-- 1.1.1: a diagram kepkent jelenik meg, az adatai tablazatban is elerhetok --}}
-        <canvas class="kfg-chart" id="{{ $id }}" height="260" role="img"
-                aria-label="{{ html_entity_decode(strip_tags($title)) }}. {{ __('Az adatok a diagram alatti táblázatban.') }}"></canvas>
-        @php($chartSets = collect($datasets))
-        <details class="kfg-chart-data">
-            <summary>{{ __('Adatok táblázatban') }}</summary>
-            <div class="kfg-table-wrap" tabindex="0" role="region" aria-label="{{ html_entity_decode(strip_tags($title)) }}">
+        @php
+            $chartSets = collect($datasets);
+            $chartLabels = collect($labels)->values();
+            $chartTitle = html_entity_decode(strip_tags($title));
+            $fmt = fn ($v) => is_numeric($v) ? rtrim(rtrim(number_format((float) $v, 1, ',', ''), '0'), ',') : (string) $v;
+            // szoveges osszefoglalo adatsoronkent: darab, legkisebb, legnagyobb, utolso (1.1.1)
+            $chartSummary = $chartSets->map(function ($ds) use ($chartLabels, $fmt) {
+                $vals = collect($ds['data'])->values()->filter(fn ($v) => is_numeric($v));
+                if ($vals->isEmpty()) {
+                    return __(':nev: nincs adat.', ['nev' => $ds['label']]);
+                }
+                $minK = $vals->search($vals->min());
+                $maxK = $vals->search($vals->max());
+                $lastK = $vals->keys()->last();
+
+                return __(':nev: :n érték, legkisebb :min (:minc), legnagyobb :max (:maxc), utolsó :last (:lastc).', [
+                    'nev' => $ds['label'], 'n' => $vals->count(),
+                    'min' => $fmt($vals[$minK]), 'minc' => $chartLabels[$minK] ?? '',
+                    'max' => $fmt($vals[$maxK]), 'maxc' => $chartLabels[$maxK] ?? '',
+                    'last' => $fmt($vals[$lastK]), 'lastc' => $chartLabels[$lastK] ?? '',
+                ]);
+            })->implode(' ');
+            $tableId = $id.'-adatok';
+        @endphp
+        {{-- 1.1.1: a canvas a kepernyoolvasonak nem olvashato; helyette szoveges
+             osszefoglalo es gombbal lenyithato adattabla (a details/summary-t
+             az Orca Chrome-ban nem nyitotta ki) --}}
+        <figure class="kfg-chart-figure">
+            <canvas class="kfg-chart" id="{{ $id }}" height="260" aria-hidden="true"></canvas>
+            <figcaption class="sr-only">{{ __('Diagram:') }} {{ $chartTitle }}. {{ $chartSummary }}</figcaption>
+        </figure>
+        <button type="button" class="kfg-chart-toggle" aria-expanded="false" aria-controls="{{ $tableId }}" data-kfg-toggle>
+            <span aria-hidden="true" class="kfg-chart-toggle-icon">▸</span> {{ __('Adatok táblázatban') }}
+        </button>
+        <div id="{{ $tableId }}" class="kfg-chart-data" hidden>
+            <div class="kfg-table-wrap" tabindex="0" role="region" aria-label="{{ $chartTitle }}">
                 <table class="kfg-table">
+                    <caption class="sr-only">{{ $chartTitle }}</caption>
                     <thead>
                         <tr>
                             <th scope="col"><span class="sr-only">{{ __('Címke') }}</span></th>
@@ -28,7 +58,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach(collect($labels)->values() as $li => $lab)
+                        @foreach($chartLabels as $li => $lab)
                             <tr>
                                 <th scope="row">{{ $lab }}</th>
                                 @foreach($chartSets as $ds)
@@ -39,7 +69,7 @@
                     </tbody>
                 </table>
             </div>
-        </details>
+        </div>
     </div>
     @if(!empty($caption))
         {{-- a hivo oldalon mar escape-elt attributum (caption="{{ __() }}") - nyers kimenet, kulonben dupla escape --}}

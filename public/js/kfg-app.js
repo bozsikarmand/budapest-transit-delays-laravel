@@ -52,6 +52,17 @@
   });
 })();
 
+/* ----- Lenyithato blokkok (diagramok adattablaja): gomb + aria-expanded ----- */
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest && e.target.closest('[data-kfg-toggle]');
+  if (!btn) return;
+  var panel = document.getElementById(btn.getAttribute('aria-controls'));
+  if (!panel) return;
+  var open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panel.hidden = !open;
+});
+
 /* ----- AI-asszisztens ----- */
 (function () {
   var fab = document.querySelector('.kfg-ai-fab');

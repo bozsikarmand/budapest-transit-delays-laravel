@@ -31,6 +31,17 @@ await page.keyboard.press('Escape');
 check(!(await dlg.isVisible()), 'Escape closes the dialog');
 check(await page.evaluate(() => document.activeElement.getAttribute('aria-controls') === 'kfg-ai-dialog'), 'focus returns to the FAB');
 
+const tog = page.locator('[data-kfg-toggle]').first();
+if (await tog.count()) {
+  await tog.focus();
+  await page.keyboard.press('Enter');
+  const panelId = await tog.getAttribute('aria-controls');
+  check(await tog.getAttribute('aria-expanded') === 'true', 'chart data button aria-expanded=true');
+  check(await page.locator('#' + panelId + ' table').isVisible(), 'chart data table becomes visible');
+  await page.keyboard.press('Enter');
+  check(!(await page.locator('#' + panelId).isVisible()), 'second Enter hides the table');
+}
+
 await page.setViewportSize({ width: 390, height: 800 });
 await page.reload({ waitUntil: 'networkidle' });
 const menu = page.locator('[aria-controls="kfg-nav"]');

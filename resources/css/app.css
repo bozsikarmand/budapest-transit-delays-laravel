@@ -488,12 +488,25 @@ body {
     }
 }
 
+.kfg-chart-figure {
+    margin: 0;
+}
 .kfg-chart-data {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 13px;
 }
-.kfg-chart-data summary {
+.kfg-chart-toggle {
+    margin-top: 10px;
+    padding: 4px 0;
+    background: none;
+    border: 0;
     cursor: pointer;
     color: var(--kfg-brand-ink);
+    font: inherit;
+    font-size: 13px;
     font-weight: 600;
+}
+.kfg-chart-toggle[aria-expanded="true"] .kfg-chart-toggle-icon {
+    display: inline-block;
+    transform: rotate(90deg);
 }

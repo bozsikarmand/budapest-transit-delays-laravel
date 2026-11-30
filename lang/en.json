@@ -347,7 +347,6 @@
     "jelentős késés (>5 perc)": "major delay (>5 min)",
     "Élő járművek vonalanként (elmúlt 3 perc)": "Live vehicles per line (last 3 minutes)",
     "Járművek száma": "Number of vehicles",
-    "Az adatok a diagram alatti táblázatban.": "The data is in the table below the chart.",
     "Adatok táblázatban": "Data as a table",
     "Címke": "Label",
     "megszakítás nélkül :ido óta": "uninterrupted since :ido",
@@ -358,5 +357,8 @@
     "több mint 5 perc átlagos késés": "more than 5 min average delay",
     "élő jármű (elmúlt 3 perc)": "live vehicle (last 3 minutes)",
     "Az adatok :ido-kor frissültek.": "Data as of :ido.",
-    "Frissítés": "Refresh"
+    "Frissítés": "Refresh",
+    ":nev: nincs adat.": ":nev: no data.",
+    ":nev: :n érték, legkisebb :min (:minc), legnagyobb :max (:maxc), utolsó :last (:lastc).": ":nev: :n values, lowest :min (:minc), highest :max (:maxc), latest :last (:lastc).",
+    "Diagram:": "Chart:"
 }
