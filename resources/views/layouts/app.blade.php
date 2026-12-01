@@ -43,7 +43,7 @@
         </ul>
         <div class="kfg-nav-footer">
             <button id="kfg-push-toggle" type="button" hidden><span class="icon" aria-hidden="true">🔔</span> <span class="label">{{ __('Push-értesítés itt') }}</span></button>
-            <a href="https://ntfy.sh/kesesfigyelo" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">🔔</span> Push (ntfy)<span class="sr-only"> {{ __('(új lapon nyílik)') }}</span></a>
+            <a href="https://ntfy.sh/{{ app(\App\Services\Kfg\ConfigService::class)->get('NTFY_TOPIC', 'kesesfigyelo-armands') }}" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">🔔</span> Push (ntfy)<span class="sr-only"> {{ __('(új lapon nyílik)') }}</span></a>
             <button id="kfg-theme-toggle" type="button"><span class="icon" aria-hidden="true">◐</span> <span class="label">{{ __('Sötét téma') }}</span></button>
             <div class="flex gap-2 py-1">
                 <a href="{{ route('locale.switch', ['locale' => 'hu']) }}" lang="hu" hreflang="hu" class="{{ app()->getLocale() === 'hu' ? 'pointer-events-none font-bold text-brand-ink' : '' }}" @if(app()->getLocale() === 'hu') aria-current="true" @endif><span class="icon" aria-hidden="true">🇭🇺</span> Magyar</a>

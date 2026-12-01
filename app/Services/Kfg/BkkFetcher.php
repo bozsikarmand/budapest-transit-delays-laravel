@@ -203,7 +203,7 @@ class BkkFetcher
             ],
             'NTFY' => [
                 'url' => rtrim($this->config->get('NTFY_BASE_URL', 'https://ntfy.sh'), '/')
-                    .'/'.$this->config->get('NTFY_TOPIC', 'kesesfigyelo').'/json?poll=1',
+                    .'/'.$this->config->get('NTFY_TOPIC', 'kesesfigyelo-armands').'/json?poll=1',
                 'accept_401' => false,
             ],
             'OPENMETEO' => [

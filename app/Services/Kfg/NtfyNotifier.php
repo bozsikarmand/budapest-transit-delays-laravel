@@ -16,7 +16,7 @@ class NtfyNotifier
 
     public function topic(): string
     {
-        return $this->config->get('NTFY_TOPIC', 'kesesfigyelo');
+        return $this->config->get('NTFY_TOPIC', 'kesesfigyelo-armands');
     }
 
     /**

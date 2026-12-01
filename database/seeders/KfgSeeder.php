@@ -24,7 +24,7 @@ class KfgSeeder extends Seeder
             'URL_ALERTS' => 'https://go.bkk.hu/api/query/v1/ws/gtfs-rt/full/Alerts.pb',
             'URL_GTFS_ZIP' => 'https://go.bkk.hu/api/static/v1/public-gtfs/budapest_gtfs.zip',
             'API_KEY_PARAM' => 'key',
-            'NTFY_TOPIC' => env('NTFY_TOPIC', 'kesesfigyelo'),
+            'NTFY_TOPIC' => env('NTFY_TOPIC', 'kesesfigyelo-armands'),
             'NTFY_BASE_URL' => env('NTFY_BASE_URL', 'https://ntfy.sh'),
             // Retencio (oraban) - a tarhely kordaban tartasahoz
             'RETENTION_RAW_HOURS' => '3',
