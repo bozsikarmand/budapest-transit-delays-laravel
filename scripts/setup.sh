@@ -51,7 +51,8 @@ Kész (demó-mód)! Indítás:
   php artisan serve --port 8000      (http://localhost:8000)
 Tesztek:
   php artisan test
-Valódi gyűjtésre váltás: php artisan kfg:demo --clear, majd BKK API-kulcs (lent).
+Valódi gyűjtésre váltás: php artisan kfg:demo --clear, majd php artisan kfg:set-key
+és php artisan kfg:fetch-static (BKK API-kulcs: https://opendata.bkk.hu).
 VEGE
   exit 0
 fi
