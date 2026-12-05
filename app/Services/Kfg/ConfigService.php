@@ -26,6 +26,19 @@ class ConfigService
         );
     }
 
+    /**
+     * Demo-mod (php artisan kfg:demo): szintetikus adat, az utemezett gyujtes
+     * es az ertesitesek allnak. Migracio elott (nincs tabla) false.
+     */
+    public function isDemo(): bool
+    {
+        try {
+            return $this->get('DEMO_MODE') === '1';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     /** BKK API kulcs (titok) */
     public function bkkApiKey(): ?string
     {

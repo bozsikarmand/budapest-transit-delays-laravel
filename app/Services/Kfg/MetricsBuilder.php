@@ -49,6 +49,9 @@ class MetricsBuilder
      */
     private function notifyAll(string $title, string $message): void
     {
+        if (app(ConfigService::class)->isDemo()) {
+            return; // demo-adatrol nem megy ki ertesites
+        }
         try {
             $this->notify->send($title, $message);
         } catch (\Throwable) {
@@ -1203,7 +1206,7 @@ class MetricsBuilder
         // E-mail (opcionalis: DIGEST_MAIL_TO beallitas mellett kuldjuk)
         $emailTo = env('DIGEST_MAIL_TO')
             ?: DB::table('kfg_config')->where('key', 'DIGEST_MAIL_TO')->value('value');
-        if ($emailTo) {
+        if ($emailTo && ! app(ConfigService::class)->isDemo()) {
             try {
                 Mail::to($emailTo)->send(new DigestMail(
                     $nap,
