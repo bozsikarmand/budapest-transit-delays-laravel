@@ -13,6 +13,55 @@ hozott javítások: **MODSZERTAN.md**.
 (Cloudflare Tunnelön át, bejelentkezés nélkül; az adatok a BKK OpenData
 (CC BY 4.0) nyilvános adatai.)
 
+## Quick start for reviewers (English)
+
+The rest of this README is in Hungarian. This section is enough to install,
+run and test the project without a BKK API key.
+
+**Docker (no PHP or Node needed on the host):**
+
+```bash
+git clone https://github.com/bozsikarmand/kesesfigyelo-laravel.git
+cd kesesfigyelo-laravel
+KFG_DEMO=1 docker compose up --build -d     # app on http://localhost:8000
+docker compose run --rm test                # PHPUnit suite in a dev image
+docker compose down -v                      # stop and delete the data volume
+```
+
+Use `APP_PORT=8090` (or any free port) in front of the `up` command if port
+8000 is taken. The app is in Hungarian; the language switch (Magyar/English)
+is at the bottom of the side menu.
+
+**Local (PHP 8.3+ with pdo_sqlite, Composer, Node.js 20+):**
+
+```bash
+./scripts/setup.sh --demo        # composer + npm build + .env + migrate + demo data
+php artisan serve --port 8000    # http://localhost:8000
+php artisan test                 # PHPUnit, in-memory SQLite, HTTP faked
+```
+
+**Demo data.** `php artisan kfg:demo` loads synthetic, deterministic data
+(fixed random seed) for the 13 monitored lines: 7 days by default, ending
+today. It is generated in code (`database/seeders/DemoSeeder.php`); it
+contains no real BKK responses. The generator writes the primary aggregates;
+the derived tables (daily scores, alerts, digest, predictions) are built by the
+same `MetricsBuilder` code that runs in production. Demo mode sets
+`DEMO_MODE=1` in `kfg_config`: all scheduled collection jobs are skipped and no
+notifications are sent. The dates follow the current day, so run the command
+again on a later day. `php artisan kfg:demo --clear` removes the demo data. The
+command refuses to run over real collected data unless `--force` is given.
+
+**What needs a real BKK key** (free registration at https://opendata.bkk.hu):
+live collection (`kfg:fetch-rt`, every minute), the static timetable
+(`kfg:fetch-static`), and with it real stops, vehicles and missing-trip
+counts. Optional: `GROQ_API_KEY` for the AI assistant (without it, it answers
+with a fixed message), `NTFY_TOPIC` for ntfy push (off when empty).
+
+**Tests.** 92 PHPUnit tests: protobuf decoding, delay maths,
+deduplication, aggregation, all pages, CSV export, AI fallback, Web Push
+crypto, predictions, demo seeder. GitHub Actions (`.github/workflows/ci.yml`)
+runs them, plus an axe-core/Playwright accessibility audit of every page.
+
 ## Hogyan működik (architektúra)
 
 ```
@@ -50,11 +99,12 @@ A legfontosabb döntések:
 
 ## Gyorsindítás (egy parancs helyben)
 
-Követelmény: PHP 8.3+ (ctype, curl, mbstring, sqlite3, zip) és Composer.
+Követelmény: PHP 8.3+ (ctype, curl, mbstring, sqlite3, zip), Composer és
+Node.js 20+ (a Tailwind/Vite asset-buildhez).
 
 ```bash
 git clone <repo> && cd kesesfigyelo-laravel
-./scripts/setup.sh          # composer install + .env + key + migrate + seed
+./scripts/setup.sh          # composer install + npm build + .env + key + migrate + seed
 # szerkeszd a .env-t: BKK_API_KEY=...  (https://opendata.bkk.hu)
 php artisan kfg:fetch-static   # statikus menetrend (egyszer, ~1-2 perc)
 ./scripts/start.sh           # webszerver (:8000) + utemezo + queue worker
@@ -69,7 +119,14 @@ Konténerben (PHP nélkül is):
 
 ```bash
 docker compose up --build    # app (:8000) + scheduler + worker egyben
+docker compose run --rm test # tesztek a dev-képben
 ```
+
+**API-kulcs nélkül (demó):** `./scripts/setup.sh --demo`, konténerben
+`KFG_DEMO=1 docker compose up --build`, vagy bármikor `php artisan kfg:demo`.
+Kitalált, determinisztikus adat (fix seed) a mai és az előző 6 napra; demó-módban
+az ütemezett gyűjtés áll, és nem megy ki értesítés. Kikapcsolás:
+`php artisan kfg:demo --clear`.
 
 ## Amit az app tud (9 oldal + AI)
 
@@ -113,16 +170,17 @@ az angol fordítások a `lang/en.json`-ban).
 ## Tesztek
 
 ```bash
-php artisan test    # 74 teszt: protobuf-dekodolas, keses-szamitas,
+php artisan test    # 92 teszt: protobuf-dekodolas, keses-szamitas,
                     # duplikatum-szures, aggregacio, oldalak, CSV, AI-fallback,
                     # Web Push kriptografia (VAPID + RFC 8291 visszafejtes),
-                    # elorejelzesek, zavar-ok-elemzes, digest-e-mail, queue
+                    # elorejelzesek, zavar-ok-elemzes, digest-e-mail, queue,
+                    # demo-adat
 ```
 
 ## Környezeti változók
 
 Lásd `.env.example`. Kötelező a gyűjtőhöz: `BKK_API_KEY`. Opcionális:
-`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (push), `DIGEST_MAIL_TO`
+`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (ntfy-push; üresen kikapcsolva), `DIGEST_MAIL_TO`
 + `MAIL_*` (digest-e-mail), `VAPID_SUBJECT` (Web Push – a kulcspárt a
 `php artisan kfg:push-keys` generálja a `kfg_config`-ba). Az app minden kulcs
 nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
