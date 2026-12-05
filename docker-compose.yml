@@ -1,18 +1,29 @@
 # Kesesfigyelo (Laravel) - egy kontenerben: webszerver + utemezo + worker.
 # Inditas:  docker compose up --build
+#   KFG_DEMO=1 docker compose up --build   -> kulcs nelkuli demo-adattal
+#   APP_PORT=8090 docker compose up --build -> mas host-porton
+#   docker compose run --rm test           -> PHPUnit (dev-fuggosegekkel)
 # (a BKK_API_KEY-t a .env-ben vagy itt kornyezeti valtozokent add meg)
 services:
   app:
     build: .
     ports:
-      - "8000:8000"
+      - "${APP_PORT:-8000}:8000"
     environment:
+      KFG_DEMO: ${KFG_DEMO:-}
       BKK_API_KEY: ${BKK_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       NTFY_TOPIC: ${NTFY_TOPIC:-}
     volumes:
       - kfg-data:/app/database   # az SQLite adatbazis tartos tarhelye
     restart: unless-stopped
+
+  # Csak kifejezett hivasra fut (docker compose run --rm test)
+  test:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
 
 volumes:
   kfg-data:

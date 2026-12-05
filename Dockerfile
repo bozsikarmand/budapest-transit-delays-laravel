@@ -9,7 +9,7 @@ COPY vite.config.js ./
 COPY resources/css ./resources/css
 RUN npm run build
 
-FROM php:8.4-cli
+FROM php:8.4-cli AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libzip-dev libpq-dev unzip \
@@ -23,12 +23,26 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN echo 'memory_limit = 1G' > /usr/local/etc/php/conf.d/kfg-memory.ini
 
 WORKDIR /app
+
+# --- Tesztkép: dev-függőségekkel, PHPUnit fut benne -------------------------
+#   docker compose run --rm test
+FROM base AS test
+COPY . .
+COPY --from=assets /assets/public/build ./public/build
+RUN composer install --no-interaction --no-progress \
+    && cp .env.example .env && php artisan key:generate --force
+CMD ["php", "artisan", "test"]
+
+# --- Futtató kép (alapértelmezett, utolsó szakasz) ---------------------------
+FROM base AS app
 COPY . .
 
 # Tailwind/Vite build a node-szakaszból
 COPY --from=assets /assets/public/build ./public/build
 
-RUN composer install --no-dev --optimize-autoloader \
+# a tesztek csak a test-szakaszhoz kellenek
+RUN rm -rf tests \
+    && composer install --no-dev --optimize-autoloader \
     && mkdir -p database && touch database/database.sqlite
 
 EXPOSE 8000

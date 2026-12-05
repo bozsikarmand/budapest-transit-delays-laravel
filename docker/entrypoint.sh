@@ -16,6 +16,11 @@ until php artisan migrate --force --seed; do
   sleep 5
 done
 
+# Kulcs nelkuli demo (KFG_DEMO=1): szintetikus adat, ha meg ures az adatbazis
+case "${KFG_DEMO:-}" in
+  1|true|yes) php artisan kfg:demo --if-empty ;;
+esac
+
 # --no-reload: kulcsfontossagu! A serve alapbol a $_ENV-bol ujraszuri a
 # kornyezetet a PHP szerver szamara (a tobbit torli), ami a mountolt .env
 # mellett eltunetne a kontener kornyezeti valtozoit (DB_CONNECTION=pgsql!)
