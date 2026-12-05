@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Services\Kfg\BkkFetcher;
 use App\Services\Kfg\ConfigService;
+use App\Services\Kfg\NtfyNotifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -96,6 +97,7 @@ class BkkFetcherTest extends TestCase
 
     public function test_probe_apis_isolates_failures(): void
     {
+        app(ConfigService::class)->set('NTFY_TOPIC', 'teszt-topic');
         Http::fake([
             'api.groq.com/*' => Http::response('', 401),           // 401 = elerheto (auth az app oldalan)
             'ntfy.sh/*' => Http::response('{}', 200),
@@ -108,6 +110,27 @@ class BkkFetcherTest extends TestCase
         $this->assertEquals(1, $statuses['GROQ']);       // a 401 "fel" allapot
         $this->assertEquals(1, $statuses['NTFY']);
         $this->assertEquals(0, $statuses['OPENMETEO']);  // kiesett, de a tobbi lefutott
+    }
+
+    public function test_ntfy_is_disabled_without_topic(): void
+    {
+        app(ConfigService::class)->set('NTFY_TOPIC', '');
+        Http::fake(['*' => Http::response('{}', 200)]);
+
+        $this->assertFalse(app(NtfyNotifier::class)->send('cim', 'uzenet'));
+        app(BkkFetcher::class)->probeApis();
+
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'ntfy.sh'));
+        $this->assertFalse(DB::table('kfg_api_status')->where('service', 'NTFY')->exists());
+    }
+
+    public function test_ntfy_sends_to_configured_topic(): void
+    {
+        app(ConfigService::class)->set('NTFY_TOPIC', 'teszt-topic');
+        Http::fake(['ntfy.sh/*' => Http::response('{}', 200)]);
+
+        $this->assertTrue(app(NtfyNotifier::class)->send('cim', 'uzenet'));
+        Http::assertSent(fn ($request) => $request->url() === 'https://ntfy.sh/teszt-topic');
     }
 
     public function test_weather_upserts_budapest_hours(): void

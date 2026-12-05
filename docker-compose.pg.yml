@@ -35,7 +35,7 @@ services:
     environment:
       BKK_API_KEY: ${BKK_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
-      NTFY_TOPIC: ${NTFY_TOPIC:-kesesfigyelo-armands}
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
       DIGEST_MAIL_TO: ${DIGEST_MAIL_TO:-}
       DB_CONNECTION: pgsql
       DB_HOST: db

@@ -14,9 +14,16 @@ class NtfyNotifier
 {
     public function __construct(private ConfigService $config) {}
 
+    /** A beallitott topic; ures string, ha nincs beallitva (NTFY_TOPIC). */
     public function topic(): string
     {
-        return $this->config->get('NTFY_TOPIC', 'kesesfigyelo-armands');
+        return trim((string) $this->config->get('NTFY_TOPIC', ''));
+    }
+
+    /** Az ntfy-csatorna csak beallitott topic mellett el (alapbol kikapcsolva). */
+    public function enabled(): bool
+    {
+        return $this->topic() !== '';
     }
 
     /**
@@ -25,6 +32,10 @@ class NtfyNotifier
      */
     public function send(string $title, string $message): bool
     {
+        if (! $this->enabled()) {
+            return false;
+        }
+
         $base = rtrim($this->config->get('NTFY_BASE_URL', 'https://ntfy.sh'), '/');
         $url = $base.'/'.$this->topic();
 

@@ -845,6 +845,11 @@ class ReportQueries
             $latency = $rows->max('latency_ms');
             $lastOkBp = $lastOk ? Carbon::parse($lastOk, 'UTC')->setTimezone('Europe/Budapest')->format('H:i') : '–';
 
+            if ($svc === 'NTFY' && ! $this->ntfyEnabled()) {
+                $cards[] = ['cim' => $cim, 'ertek' => __('– kikapcsolva'), 'felirat' => __('Az NTFY_TOPIC nincs beállítva, az ntfy-értesítés ki van kapcsolva.')];
+
+                continue;
+            }
             if ($rows->isEmpty()) {
                 $cards[] = ['cim' => $cim, 'ertek' => __('– nincs még próba'), 'felirat' => __('A próbák 15 percenként futnak (kfg:probe-apis).')];
 
@@ -855,6 +860,11 @@ class ReportQueries
         }
 
         return $cards;
+    }
+
+    private function ntfyEnabled(): bool
+    {
+        return app(NtfyNotifier::class)->enabled();
     }
 
     private function statusCard(string $cim, int $okN, int $badN, string $felirat): array

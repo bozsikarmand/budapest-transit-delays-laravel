@@ -196,6 +196,8 @@ class BkkFetcher
      */
     public function probeApis(): void
     {
+        $ntfyTopic = trim((string) $this->config->get('NTFY_TOPIC', ''));
+
         $probes = [
             'GROQ' => [
                 'url' => 'https://api.groq.com/openai/v1/models',
@@ -203,7 +205,7 @@ class BkkFetcher
             ],
             'NTFY' => [
                 'url' => rtrim($this->config->get('NTFY_BASE_URL', 'https://ntfy.sh'), '/')
-                    .'/'.$this->config->get('NTFY_TOPIC', 'kesesfigyelo-armands').'/json?poll=1',
+                    .'/'.$ntfyTopic.'/json?poll=1',
                 'accept_401' => false,
             ],
             'OPENMETEO' => [
@@ -211,6 +213,11 @@ class BkkFetcher
                 'accept_401' => false,
             ],
         ];
+
+        // ntfy topic nelkul a csatorna ki van kapcsolva - nincs mit probalni
+        if ($ntfyTopic === '') {
+            unset($probes['NTFY']);
+        }
 
         foreach ($probes as $service => $probe) {
             try {

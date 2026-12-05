@@ -360,5 +360,7 @@
     "Frissítés": "Refresh",
     ":nev: nincs adat.": ":nev: no data.",
     ":nev: :n érték, legkisebb :min (:minc), legnagyobb :max (:maxc), utolsó :last (:lastc).": ":nev: :n values, lowest :min (:minc), highest :max (:maxc), latest :last (:lastc).",
-    "Diagram:": "Chart:"
+    "Diagram:": "Chart:",
+    "– kikapcsolva": "– disabled",
+    "Az NTFY_TOPIC nincs beállítva, az ntfy-értesítés ki van kapcsolva.": "NTFY_TOPIC is not set, ntfy notifications are disabled."
 }
