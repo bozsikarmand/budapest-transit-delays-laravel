@@ -41,7 +41,7 @@ A legfontosabb döntések:
   unique index) és parse-szinten (unique kulcsok + `insertOrIgnore`) –
   ugyanazt az adatot kétszer betölteni nem lehet (tesztelve).
 - **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
-  hívás naplózva, a lyukak kimutathatók. A 3 percenkénti őrfeladat
+  hívás naplózva, a lyukak kimutathatók. A 3 percenkénti őrfolyamat
   (`kfg:watchdog`) magától újraindítja a gyűjtést, ha kell.
 - **Retenció**: nyers payload 3 óra, STU 4 óra, TU/VP 48 óra; az aggregátumok
   véglegesen megmaradnak.

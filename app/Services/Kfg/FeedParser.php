@@ -85,7 +85,7 @@ class FeedParser
         }
 
         try {
-            // Tranzakcio: hiba eseten az egesz parse visszagurul (nincs feladat),
+            // Tranzakcio: hiba eseten az egesz parse visszagurul (nincs reszleges betoltes),
             // mint az Oracle-verzioban (rollback + ERROR statusz)
             DB::transaction(function () use ($raw, $rawId) {
                 // PostgreSQL bytea eroforras-streamkent jon vissza (pgsql driver)
