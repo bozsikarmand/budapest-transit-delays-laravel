@@ -27,7 +27,8 @@ class PredictionAndImpactTest extends TestCase
         DB::table('kfg_st_route')->insert(['route_id' => 'R46', 'route_short_name' => '4-6', 'route_type' => 0]);
         DB::table('kfg_chosen_route')->where('route_short_name', '4-6')->update(['route_id' => 'R46']);
 
-        Carbon::setTestNow(Carbon::now('UTC')->startOfMinute());
+        // rogzitett napkozbeni ido: ejfel koruli futasnal az "elozo ora" mas napra esne
+        Carbon::setTestNow(Carbon::now('Europe/Budapest')->setTime(12, 0)->utc());
         $this->nap = now('UTC')->setTimezone('Europe/Budapest')->toDateString();
     }
 

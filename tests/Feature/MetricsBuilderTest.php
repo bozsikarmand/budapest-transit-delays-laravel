@@ -37,7 +37,7 @@ class MetricsBuilderTest extends TestCase
             ['trip_id' => 'T2', 'route_id' => 'R46', 'service_id' => 'S1', 'direction_id' => 0],
         ]);
         DB::table('kfg_st_calendar_dates')->insert([
-            ['service_id' => 'S1', 'date_str' => date('Ymd'), 'exception_type' => 1],
+            ['service_id' => 'S1', 'date_str' => now('Europe/Budapest')->format('Ymd'), 'exception_type' => 1],
         ]);
         DB::table('kfg_st_stop_time')->insert([
             ['trip_id' => 'T1', 'stop_sequence' => 1, 'stop_id' => 'STOP1', 'departure_secs' => 8 * 3600],
@@ -45,7 +45,8 @@ class MetricsBuilderTest extends TestCase
         ]);
         DB::table('kfg_chosen_route')->where('route_short_name', '4-6')->update(['route_id' => 'R46']);
 
-        Carbon::setTestNow(Carbon::now('UTC')->startOfMinute());
+        // rogzitett napkozbeni ido: ejfel koruli futasnal az "elozo ora" mas napra esne
+        Carbon::setTestNow(Carbon::now('Europe/Budapest')->setTime(12, 0)->utc());
         $this->feedTs = now('UTC')->getTimestamp();
         $this->nap = now('UTC')->setTimezone('Europe/Budapest')->toDateString();
     }
