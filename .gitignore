@@ -32,3 +32,6 @@ node_modules/
 
 # --- Helyi dokumentumok, nem részei a repónak ---
 *.docx
+
+# Local Claude Code notes
+CLAUDE.md
