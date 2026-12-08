@@ -238,8 +238,8 @@ e-mail is then missing.
 
 ## Licence
 
-The repository has no LICENSE file. The `license` field in `composer.json`
-(`MIT`) is the Laravel skeleton default. Data source: BKK OpenData (CC BY 4.0).
+All rights reserved (see [LICENSE](LICENSE)): the code is public for reference
+and review, not for reuse. Data source: BKK OpenData (CC BY 4.0).
 
 ## Author
 

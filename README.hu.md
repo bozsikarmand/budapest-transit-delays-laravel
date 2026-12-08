@@ -242,8 +242,8 @@ AI, a push vagy az e-mail marad ki.
 
 ## Licenc
 
-A repóban nincs LICENSE fájl. A `composer.json` `license` mezője (`MIT`) a
-Laravel-váz alapértéke. Adatforrás: BKK OpenData (CC BY 4.0).
+Minden jog fenntartva (lásd [LICENSE](LICENSE)): a kód megtekintésre és
+értékelésre nyilvános, újrafelhasználásra nem. Adatforrás: BKK OpenData (CC BY 4.0).
 
 ## Szerző
 
