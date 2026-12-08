@@ -1,202 +1,246 @@
-# Késésfigyelő (Laravel)
+**English** · [Magyar](README.hu.md)
 
-**A rendszer percenként gyűjti a budapesti közösségi közlekedés (BKK) valós
-idejű adatait, és megmutatja: melyik vonalon, mikor és hol romlik el a
-menetrend – és mennyi plusz várakozást jelent ez az utasnak.**
+# Késésfigyelő – Budapest transit delay tracker (Laravel)
 
-Ez a **Laravel-portja** a [kesesfigyelo-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
-(Oracle APEX + PL/SQL) rendszernek: ugyanaz a gyűjtő-logika, ugyanazok a mutatók
-és ugyanazok a képernyők, hordozható PHP-stacken. A módszertan és a port során
-hozott javítások: **MODSZERTAN.md**.
+Késésfigyelő ("delay watcher") collects the real-time data of Budapest public
+transport (BKK GTFS-Realtime) every minute and shows on which line, when and
+where the timetable breaks down, and how much extra waiting this means for
+passengers.
 
-**Éles, nyilvános példány:** https://kesesfigyelo-laravel.armands.dev
-(Cloudflare Tunnelön át, bejelentkezés nélkül; az adatok a BKK OpenData
-(CC BY 4.0) nyilvános adatai.)
+This repository is the **Laravel port** of
+[budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
+(Oracle APEX + PL/SQL). It keeps the same collection logic, metrics and pages
+on a portable PHP stack. Methodology and the fixes found during the port are in
+[MODSZERTAN.md](MODSZERTAN.md) (Hungarian).
 
-## Quick start for reviewers (English)
+**Public instance:** https://kesesfigyelo-laravel.armands.dev (no login; data
+from BKK OpenData, CC BY 4.0).
 
-The rest of this README is in Hungarian. This section is enough to install,
-run and test the project without a BKK API key.
+## Status
 
-**Docker (no PHP or Node needed on the host):**
+Active, 2026. Development started in October 2026. The APEX version is v1, this
+Laravel port is v2, and
+[budapest-transit-delays-v3](https://github.com/bozsikarmand/budapest-transit-delays-v3)
+is v3. Fixes made here were also backported to the APEX version.
+
+## Features
+
+Nine pages and an AI assistant:
+
+1. **Overview** – KPI cards (average median delay, best and worst line,
+   continuous-collection uptime), alerts, network score, daily trend, per-line
+   summary, morning digest.
+2. **Line detail** – hourly delay, delay build-up stop by stop, headway
+   coefficient of variation (CV), multi-day view (today vs yesterday),
+   headway and per-stop predictions.
+3. **Map** – live vehicles (last 3 minutes) and a per-stop delay layer
+   (Leaflet).
+4. **Analysis** – top 3 / bottom 3, full ranking, missing trips, accuracy of
+   the FUTÁR delay estimate, rain vs delay, disruption cause analysis,
+   predictions.
+5. **Comparison** – any two lines side by side.
+6. **Calendar** – daily score per line, colour-coded, with network average and
+   weekends highlighted.
+7. **Data quality** – evidence of continuous collection, hourly success rate,
+   gaps, status of external APIs.
+8. **Three days at once** – every report over the whole collection period, with
+   observation counts.
+9. **Features** – completion status of the core and extra features.
+
+Also:
+
+- **AI assistant** on Groq (`openai/gpt-oss-120b`). Four data sets (delays,
+  headways, missing trips, weather impact) are added to the system prompt.
+  Without a key it returns a fixed message; the other pages still work.
+- **Alerts**: in-app Web Push (VAPID), ntfy push (off when `NTFY_TOPIC` is
+  empty), optional e-mail with the daily digest.
+- **PWA** (installable), light and dark theme, **CSV export** for every table.
+- **Queue processing** for parsing (`kfg:parse --queue`) to scale to more lines.
+- **Bilingual UI**: Hungarian source strings, English translations in
+  `lang/en.json`, language switch in the navigation.
+- **Accessibility**: target WCAG 2.2 AA. axe-core and keyboard checks run in CI.
+  Serious axe issues on the live site went from 1126 to 0
+  ([docs/a11y/baseline.md](docs/a11y/baseline.md)). Details:
+  [ACCESSIBILITY.md](ACCESSIBILITY.md) (Hungarian).
+
+## Monitored lines (12+1)
+
+Seeded in `database/seeders/KfgSeeder.php`; the reasons are in MODSZERTAN.md.
+
+| Line | Mode | Note |
+|---|---|---|
+| 1, 2, 47, 51 | tram | several sections with different traffic |
+| 4, 6 | tram (short-working) | short-working services on the shared track |
+| 4-6 | tram | the frequent shared-track line, used for the headway analysis |
+| 7, 8E, 105 | bus | 7: busiest bus line; 8E: frequent at peak; 105: local feeder |
+| 70, 72, 79 | trolleybus | third mode, lower traffic |
+
+## Architecture
+
+```
+ BKK GTFS-RT          Laravel (PHP 8.3+, Artisan scheduler)
+ feeds                +---------------------------------------------------+
+ (TripUpdates, -----> | kfg:fetch-rt (1 min)   -> kfg_rt_raw (raw)        |
+  VehiclePos,         | kfg:parse (1 min)      -> kfg_rt_* (parsed)       |
+  Alerts)             | kfg:fetch-static (day) -> kfg_st_* (static GTFS)  |
+                      | kfg:build-metrics (h)  -> kfg_agg_* (metrics)     |
+ BKK GTFS zip ------> | kfg:probe-apis (15 min)-> kfg_api_status          |
+                      | kfg:digest (daily)     -> kfg_daily_digest + push |
+                      |                                                   |
+                      | Web (Blade + Chart.js + Leaflet), 9 pages + AI    |
+                      +---------------------------------------------------+
+                       Database: SQLite (default) or PostgreSQL
+```
+
+Schedule (`routes/console.php`): `kfg:fetch-rt` and `kfg:parse` every minute,
+`kfg:watchdog` every 3 minutes, `kfg:probe-apis` every 15 minutes,
+`kfg:build-metrics` hourly, `kfg:fetch-weather` (Open-Meteo) every 6 hours,
+`kfg:build-full` at 03:30, `kfg:fetch-static` at 03:40 and `kfg:digest` at
+06:45 Budapest time.
+
+Key decisions:
+
+- **Raw and parsed data are kept apart** (`kfg_rt_raw` vs `kfg_rt_*`). If
+  parsing fails, everything can be rebuilt from the raw data.
+- **Deduplication** at feed level (feed timestamp pre-check and a partial unique
+  index) and at parse level (unique keys and `insertOrIgnore`). Loading the
+  same data twice is not possible; this is tested.
+- **Fault tolerance**: a failed request never stops the collector. Every call is
+  logged, so gaps can be shown. `kfg:watchdog` restarts collection if it stalls.
+- **Retention**: raw payload 3 hours (raw metadata rows 49 hours), stop time
+  updates 26 hours (so the nightly full rebuild sees the whole service day),
+  trip updates, vehicle positions and alerts 48 hours. Aggregates are kept
+  permanently.
+- **Secrets stay out of code and logs**: API keys are stored in the
+  `kfg_config` table with `is_secret=1`, and the safe view masks them.
+
+Code layout: Artisan commands in `app/Console/Commands`, services in
+`app/Services/Kfg` (fetcher, protobuf decoder, parser, static GTFS loader,
+metrics builder, report queries, push), migrations and seeders in `database/`,
+Blade views in `resources/views`.
+
+## Requirements
+
+- PHP 8.3+ with ctype, curl, mbstring, sqlite3 (pdo_sqlite) and zip
+- Composer
+- Node.js 20+ (Vite 7 and Tailwind CSS 4 asset build)
+- Or only Docker with Compose
+- A BKK OpenData API key for live collection (free registration at
+  https://opendata.bkk.hu); not needed for the demo
+
+## Quick start
+
+**Docker (no PHP or Node on the host):**
 
 ```bash
 git clone https://github.com/bozsikarmand/budapest-transit-delays-laravel.git
-cd kesesfigyelo-laravel
+cd budapest-transit-delays-laravel
 KFG_DEMO=1 docker compose up --build -d     # app on http://localhost:8000
 docker compose run --rm test                # PHPUnit suite in a dev image
 docker compose down -v                      # stop and delete the data volume
 ```
 
-Use `APP_PORT=8090` (or any free port) in front of the `up` command if port
-8000 is taken. The app is in Hungarian; the language switch (Magyar/English)
-is at the bottom of the side menu.
+Put `APP_PORT=8090` (or another free port) before `up` if port 8000 is taken.
+The container runs the web server, the scheduler and the queue worker. Without
+`KFG_DEMO=1` it starts with an empty database and needs `BKK_API_KEY`.
 
-**Local (PHP 8.3+ with pdo_sqlite, Composer, Node.js 20+):**
+**Local, demo data:**
 
 ```bash
 ./scripts/setup.sh --demo        # composer + npm build + .env + migrate + demo data
 php artisan serve --port 8000    # http://localhost:8000
-php artisan test                 # PHPUnit, in-memory SQLite, HTTP faked
 ```
 
-**Demo data.** `php artisan kfg:demo` loads synthetic, deterministic data
-(fixed random seed) for the 13 monitored lines: 7 days by default, ending
-today. It is generated in code (`database/seeders/DemoSeeder.php`); it
-contains no real BKK responses. The generator writes the primary aggregates;
-the derived tables (daily scores, alerts, digest, predictions) are built by the
-same `MetricsBuilder` code that runs in production. Demo mode sets
-`DEMO_MODE=1` in `kfg_config`: all scheduled collection jobs are skipped and no
-notifications are sent. The dates follow the current day, so run the command
-again on a later day. `php artisan kfg:demo --clear` removes the demo data. The
-command refuses to run over real collected data unless `--force` is given.
-
-**What needs a real BKK key** (free registration at https://opendata.bkk.hu):
-live collection (`kfg:fetch-rt`, every minute), the static timetable
-(`kfg:fetch-static`), and with it real stops, vehicles and missing-trip
-counts. Optional: `GROQ_API_KEY` for the AI assistant (without it, it answers
-with a fixed message), `NTFY_TOPIC` for ntfy push (off when empty).
-
-**Tests.** 92 PHPUnit tests: protobuf decoding, delay maths,
-deduplication, aggregation, all pages, CSV export, AI fallback, Web Push
-crypto, predictions, demo seeder. GitHub Actions (`.github/workflows/ci.yml`)
-runs them, plus an axe-core/Playwright accessibility audit of every page.
-
-## Hogyan működik (architektúra)
-
-```
- BKK GTFS-RT          Laravel (PHP 8.3+, Artisan utemezo)
- feedek               +---------------------------------------------------+
- (TripUpdates, -----> | kfg:fetch-rt (perc)   -> kfg_rt_raw (NYERS)       |
-  VehiclePos,         | kfg:parse (perc)      -> kfg_rt_* (feldolgozott)  |
-  Alerts)             | kfg:fetch-static (nap)-> kfg_st_* (statikus GTFS) |
-                      | kfg:build-metrics(ora)-> kfg_agg_* (mutatok)      |
- BKK GTFS zip ------> | kfg:probe-apis (15p)  -> kfg_api_status           |
-                      | kfg:digest (naponta)  -> kfg_daily_digest + ntfy  |
-                      |                                                   |
-                      | Web (Blade + Chart.js + Leaflet):                 |
-                      | attekinto - vonal - terkep - elemzes -            |
-                      | osszehasonlitas - naptar - adatminoseg -          |
-                      | 3 nap egyben - funkciok + AI-asszisztens (Groq)   |
-                      +---------------------------------------------------+
-                       Adatbazis: SQLite (alapert.) vagy PostgreSQL
-```
-
-A legfontosabb döntések:
-
-- **Nyers és feldolgozott adat szigorúan külön** (`kfg_rt_raw` vs `kfg_rt_*`):
-  ha a feldolgozás hibázik, a nyers adatból minden újraépíthető.
-- **Deduplikáció** feed-szinten (feed_timestamp-előellenőrzés + részleges
-  unique index) és parse-szinten (unique kulcsok + `insertOrIgnore`) –
-  ugyanazt az adatot kétszer betölteni nem lehet (tesztelve).
-- **Hibatűrés**: egy kiesett lekérdezés sosem állítja le a gyűjtőt; minden
-  hívás naplózva, a lyukak kimutathatók. A 3 percenkénti őrfolyamat
-  (`kfg:watchdog`) magától újraindítja a gyűjtést, ha kell.
-- **Retenció**: nyers payload 3 óra, STU 4 óra, TU/VP 48 óra; az aggregátumok
-  véglegesen megmaradnak.
-- **A titok sosem kerül a kódba/naplóba**: az API-kulcsok a `kfg_config`
-  táblában `is_secret=1` jelöléssel; a biztonságos nézet maszkolja őket.
-
-## Gyorsindítás (egy parancs helyben)
-
-Követelmény: PHP 8.3+ (ctype, curl, mbstring, sqlite3, zip), Composer és
-Node.js 20+ (a Tailwind/Vite asset-buildhez).
+**Local, live collection:**
 
 ```bash
-git clone <repo> && cd kesesfigyelo-laravel
-./scripts/setup.sh          # composer install + npm build + .env + key + migrate + seed
-# szerkeszd a .env-t: BKK_API_KEY=...  (https://opendata.bkk.hu)
-php artisan kfg:fetch-static   # statikus menetrend (egyszer, ~1-2 perc)
-./scripts/start.sh           # webszerver (:8000) + utemezo + queue worker
+./scripts/setup.sh               # composer install + npm build + .env + key + migrate + seed
+# set BKK_API_KEY=... in .env
+php artisan kfg:fetch-static     # static timetable, once (about 1–2 minutes)
+./scripts/start.sh               # web server (:8000) + scheduler + queue worker
 ```
 
-A `start.sh` három folyamatot indít (Ctrl-C mindhármat leállítja): a weboldal a
-http://localhost:8000 címen érhető el, a gyűjtő percenként fut, a worker pedig
-a `kfg` queue-t dolgozza fel (a soros parse alapértelmezett, a `--queue`
-modál használja).
+`start.sh` starts three processes; Ctrl-C stops all of them. `setup.sh --prod`
+installs without dev dependencies.
 
-Konténerben (PHP nélkül is):
+**Demo mode.** `php artisan kfg:demo` loads synthetic, deterministic data (fixed
+random seed) for the 13 lines: 7 days by default, ending today. It is generated
+in code (`database/seeders/DemoSeeder.php`) and contains no real BKK responses.
+The generator writes the primary aggregates; the derived tables (daily scores,
+alerts, digest, predictions) are built by the same `MetricsBuilder` code as in
+production. Demo mode sets `DEMO_MODE=1` in `kfg_config`, so scheduled jobs are
+skipped and no notifications are sent. The dates follow the current day; run
+the command again on a later day. `php artisan kfg:demo --clear` removes the
+demo data. The command refuses to overwrite collected data unless `--force` is
+given.
+
+**Sample data.** `php artisan kfg:export-samples` exports the aggregate tables
+of a running system as CSV into `samples/` (see
+[samples/README.md](samples/README.md)).
+
+## Tests
 
 ```bash
-docker compose up --build    # app (:8000) + scheduler + worker egyben
-docker compose run --rm test # tesztek a dev-képben
+php artisan test        # or ./scripts/test.sh
 ```
 
-**API-kulcs nélkül (demó):** `./scripts/setup.sh --demo`, konténerben
-`KFG_DEMO=1 docker compose up --build`, vagy bármikor `php artisan kfg:demo`.
-Kitalált, determinisztikus adat (fix seed) a mai és az előző 6 napra; demó-módban
-az ütemezett gyűjtés áll, és nem megy ki értesítés. Kikapcsolás:
-`php artisan kfg:demo --clear`.
+92 PHPUnit tests on in-memory SQLite with faked HTTP: protobuf decoding, delay
+calculation, deduplication, aggregation, all pages, CSV export, AI fallback,
+Web Push cryptography (VAPID and RFC 8291 decryption), predictions, disruption
+cause analysis, digest e-mail, queue, locale, demo seeder.
 
-## Amit az app tud (9 oldal + AI)
+GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push and pull
+request: PHPUnit after a Vite build, and an axe-core/Playwright audit of every
+page in light and dark theme plus keyboard and focus checks against the Docker
+image.
 
-1. **Áttekintő** – KPI-kártyák (átlagos medián késés, legjobb/legrosszabb
-   vonal, folyamatos rögzítés ezredmásodperc-pontosan), riasztások, hálózati
-   pontszám, napi alakulás, vonalankénti összesítés, reggeli összefoglaló.
-2. **Vonal részletesen** – óránkénti késés, megállónkénti halmozódás,
-   headway-CV, többnapos nézet (ma vs tegnap), **követési- és
-   megállónkénti előrejelzés** (CV-trend + FUTÁR-hibából intervallum).
-3. **Térkép** – élő járművek (utolsó 3 perc) + megállónkénti késésréteg.
-4. **Elemzés** – Top3/Bottom3, teljes rangsor, hiányzó járatok, FUTÁR-becslés
-   pontossága (saját kérdés), eső vs késés, **zavarok ok-elemzése**
-   (zavaros óra vs. óra-átlag), előrejelzés.
-5. **Összehasonlítás** – két tetszőleges vonal egymás mellett.
-6. **Naptár** – vonalankénti napi pontszám, színkódolva, hálózati átlaggal,
-   hétvége-kiemeléssel.
-7. **Adatminőség** – a folyamatossági bizonyíték, óránkénti sikeresség, lyukak,
-   külső API-k állapotkijelzője.
-8. **3 nap egyben** – minden riport a teljes gyűjtési időszakra,
-   megfigyelésszámokkal.
-9. **Funkciók** – az alapfunkciók és extrák készültsége egy helyen.
+## Configuration
 
-Plusz: **AI-asszisztens** (Groq, 4 adateszközzel), **riasztások push-sal**
-(in-app **Web Push / VAPID** egy kattintással az appból + ntfy fallback +
-opcionális **e-mail** a napi digestből), **PWA** (telepíthető),
-**világos/sötét téma**, **CSV-export** minden táblázathoz,
-**queue-feldolgozás** a parse skálázásához (`kfg:parse --queue`),
-**kétnyelvű UI** (magyar elsődleggel angolul is, nyelvváltó a navigációban –
-az angol fordítások a `lang/en.json`-ban).
+See `.env.example`. Variable names only:
 
-## Választott vonalak (12+1)
+- Required for collection: `BKK_API_KEY`
+- AI assistant: `GROQ_API_KEY`
+- ntfy push: `NTFY_TOPIC`, `NTFY_BASE_URL`
+- Digest e-mail: `DIGEST_MAIL_TO` and the Laravel `MAIL_*` settings
+- Web Push: `VAPID_SUBJECT`; the key pair is generated into `kfg_config` with
+  `php artisan kfg:push-keys`
+- PostgreSQL (Compose): `PG_DATABASE`, `PG_USERNAME`, `PG_PASSWORD`
+- Docker: `KFG_DEMO`, `APP_PORT`
+- `KFG_GYUJTES_ENABLED=false` switches off all scheduled collection and
+  aggregation; the app keeps serving the stored data.
 
-| short | típus | megjegyzés |
-|---|---|---|
-| 1, 2, 47 | villamos | több szakaszon, eltérő forgalommal |
-| 4, 6 | villamos (betét) | a közös pálya betétjáratai |
-| 4-6 | villamos | a közös pályás sűrű vonal (csúcsidőben 2–3 percenként): a követési-idő vizsgálathoz |
-| 7, 8E, 105 | busz | 7: legforgalmasabb; 8E: csúcsidőben sűrű; 105: helyi gyűjtő |
-| 70, 72, 79 | trolibusz | harmadik jellegű mód, kisebb forgalommal |
+`php artisan kfg:set-key` (or `--groq`) stores a key as a secret in
+`kfg_config`. The app starts without any key; only collection, AI, push or
+e-mail is then missing.
 
-## Tesztek
+## Deployment
 
-```bash
-php artisan test    # 92 teszt: protobuf-dekodolas, keses-szamitas,
-                    # duplikatum-szures, aggregacio, oldalak, CSV, AI-fallback,
-                    # Web Push kriptografia (VAPID + RFC 8291 visszafejtes),
-                    # elorejelzesek, zavar-ok-elemzes, digest-e-mail, queue,
-                    # demo-adat
-```
+- `docker-compose.yml`: one container with SQLite on a named volume.
+- `docker-compose.pg.yml`: app plus PostgreSQL. On PostgreSQL the static GTFS
+  load replaces the timetable in a single transaction.
+- `scripts/cloud-init-oci.yml` and `scripts/cloud-init-hetzner.yml`: VM
+  bootstrap.
+- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md): step-by-step 24/7 hosting on an
+  OCI Always Free VM with PostgreSQL (Hungarian).
 
-## Környezeti változók
+## Documentation (Hungarian)
 
-Lásd `.env.example`. Kötelező a gyűjtőhöz: `BKK_API_KEY`. Opcionális:
-`GROQ_API_KEY` (AI-asszisztens), `NTFY_TOPIC` (ntfy-push; üresen kikapcsolva), `DIGEST_MAIL_TO`
-+ `MAIL_*` (digest-e-mail), `VAPID_SUBJECT` (Web Push – a kulcspárt a
-`php artisan kfg:push-keys` generálja a `kfg_config`-ba). Az app minden kulcs
-nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
+- [MODSZERTAN.md](MODSZERTAN.md) – metric definitions, decisions, known
+  limits, and the refinements found during the port.
+- [docs/adatbazis-sema.md](docs/adatbazis-sema.md) – database schema.
+- [docs/TELEPITES.md](docs/TELEPITES.md) – installation from scratch (local,
+  container, PostgreSQL).
+- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md) – hosting on OCI.
+- [docs/TERV-egyoldalas.md](docs/TERV-egyoldalas.md) – one-page project plan.
+- [docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) – what was left out
+  on purpose, and next steps.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md) – accessibility statement.
 
-## Dokumentáció
+## Licence
 
-- `MODSZERTAN.md` – a mutatók definíciója, a döntések, az ismert korlátok,
-  és a port során felfedett finomítások (amelyek az APEX-verzióba is\n  visszakerültek – a két implementáció szinkronban van).
-- `docs/adatbazis-sema.md` – a séma dokumentációja (táblázat).
-- `docs/TELEPITES.md` – telepítés nulláról (helyi + konténer + PostgreSQL).
-- `docs/HOSTOLAS-OCI.md` – ingyenes 24/7 hosztolás OCI Always Free VM-en,
-  PostgreSQL-lel (docker-compose.pg.yml).
-- `docs/TERV-egyoldalas.md` – egyoldalas projektterv.
-- `docs/FEJLESZTESI-IRANYOK.md` – ami szándékosan kimaradt, és hogyan tovább.
+The repository has no LICENSE file. The `license` field in `composer.json`
+(`MIT`) is the Laravel skeleton default. Data source: BKK OpenData (CC BY 4.0).
 
----
+## Author
 
-*Adatforrás: BKK OpenData (CC BY 4.0) · Az APEX-eredeti:
-[kesesfigyelo-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)*
+Armand Viktor Bozsik
