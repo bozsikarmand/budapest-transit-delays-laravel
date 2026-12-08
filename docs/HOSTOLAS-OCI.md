@@ -27,7 +27,7 @@ sudo usermod -aG docker ubuntu   # kijelentkezés/bejelentkezés után érvénye
 ## 3. Repó és .env
 
 ```bash
-git clone git@github.com:bozsikarmand/kesesfigyelo-laravel.git
+git clone git@github.com:bozsikarmand/budapest-transit-delays-laravel.git
 cd kesesfigyelo-laravel
 
 cp .env.example .env

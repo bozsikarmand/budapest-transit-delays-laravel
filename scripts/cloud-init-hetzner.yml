@@ -29,7 +29,7 @@ write_files:
       fi
 
       if [ ! -d kesesfigyelo-laravel ]; then
-        git clone https://github.com/bozsikarmand/kesesfigyelo-laravel.git
+        git clone https://github.com/bozsikarmand/budapest-transit-delays-laravel.git
       fi
       cd kesesfigyelo-laravel
       git pull --ff-only || true

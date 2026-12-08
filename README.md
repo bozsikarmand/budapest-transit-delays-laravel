@@ -4,7 +4,7 @@
 idejű adatait, és megmutatja: melyik vonalon, mikor és hol romlik el a
 menetrend – és mennyi plusz várakozást jelent ez az utasnak.**
 
-Ez a **Laravel-portja** a [kesesfigyelo-apex](https://github.com/bozsikarmand/kesesfigyelo-apex)
+Ez a **Laravel-portja** a [kesesfigyelo-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
 (Oracle APEX + PL/SQL) rendszernek: ugyanaz a gyűjtő-logika, ugyanazok a mutatók
 és ugyanazok a képernyők, hordozható PHP-stacken. A módszertan és a port során
 hozott javítások: **MODSZERTAN.md**.
@@ -21,7 +21,7 @@ run and test the project without a BKK API key.
 **Docker (no PHP or Node needed on the host):**
 
 ```bash
-git clone https://github.com/bozsikarmand/kesesfigyelo-laravel.git
+git clone https://github.com/bozsikarmand/budapest-transit-delays-laravel.git
 cd kesesfigyelo-laravel
 KFG_DEMO=1 docker compose up --build -d     # app on http://localhost:8000
 docker compose run --rm test                # PHPUnit suite in a dev image
@@ -199,4 +199,4 @@ nélkül is elindul – csak a gyűjtő/AI/push/e-mail funkció marad ki.
 ---
 
 *Adatforrás: BKK OpenData (CC BY 4.0) · Az APEX-eredeti:
-[kesesfigyelo-apex](https://github.com/bozsikarmand/kesesfigyelo-apex)*
+[kesesfigyelo-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)*
