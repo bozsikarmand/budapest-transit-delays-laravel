@@ -3,9 +3,7 @@
 # Késésfigyelő – Budapest transit delay tracker (Laravel)
 
 Késésfigyelő ("delay watcher") collects the real-time data of Budapest public
-transport (BKK GTFS-Realtime) every minute and shows on which line, when and
-where the timetable breaks down, and how much extra waiting this means for
-passengers.
+transport (BKK GTFS-Realtime) every minute and shows which lines run late, when and where, and how much extra waiting that causes for passengers.
 
 This repository is the **Laravel port** of
 [budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)

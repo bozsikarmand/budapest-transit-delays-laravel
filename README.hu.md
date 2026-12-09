@@ -3,8 +3,7 @@
 # Késésfigyelő (Laravel)
 
 A Késésfigyelő percenként gyűjti a budapesti közösségi közlekedés (BKK
-GTFS-Realtime) valós idejű adatait, és megmutatja, melyik vonalon, mikor és hol
-romlik el a menetrend, és mennyi plusz várakozást jelent ez az utasnak.
+GTFS-Realtime) valós idejű adatait, és megmutatja, mely vonalakon, mikor és hol késnek a járatok, és ez mennyi többletvárakozást okoz az utasoknak.
 
 Ez a repó a
 [budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)

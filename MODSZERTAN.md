@@ -129,8 +129,7 @@ egyeztetés). Eredmény: `kfg_agg_forecast`.
   kb. 10–20 mp-en frissül; 60 mp a BKK irányelveivel (ne terheld) összhangban
   van; az esemény-detektáláshoz ±1 perc pontosságot ad.
 - **Hol fut**: bárhol, ahol PHP fut (saját gép, VPS, konténer). Az ütemező a
-  `schedule:work`/`schedule:run`; a 3 napos felügyelet nélküli futás bizonyítéka
-  az Adatminőség oldal folyamatossági számlálója.
+  `schedule:work`/`schedule:run`; a felügyelet nélküli futás folyamatosságát az Adatminőség oldal folyamatossági számlálója mutatja.
 - **Újrafuttathatóság**: nyers payload + `parse_status` állapotgép + unique
   kulcsok; a parse tetszőlegesen újraindítható (`kfg:parse --reparse=<id>`).
 - **Retenció**: nyers payload 3 óra, STU 4 óra, TU/VP 48 óra, alertek 48 óra;

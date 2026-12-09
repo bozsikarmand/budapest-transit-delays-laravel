@@ -1,9 +1,7 @@
 # Késésfigyelő – egyoldalas terv
 
 **Cél:** a budapesti közösségi közlekedés valós idejű (GTFS-RT) adatainak
-folyamatos gyűjtése, és egy weboldal, amely megmutatja: **melyik vonalon, mikor
-és hol romlik el a menetrend – és mennyi plusz várakozást jelent ez az
-utasnak.**
+folyamatos gyűjtése, és egy weboldal, amely megmutatja: **mely vonalakon, mikor és hol késnek a járatok, és ez mennyi többletvárakozást okoz az utasoknak.**
 
 ## Architektúra
 
@@ -45,7 +43,7 @@ perc, E[wait] ≈ H/2·(1+CV²)). Minden állításhoz megfigyelésszám tartozi
 Saját kérdés: **mennyire pontos a FUTÁR késésbecslése?** (becsült vs.
 tényleges megálló-érkezés, ≥5 perces „őszinte" becslésekkel).
 
-## Ütemterv (7 munkanap)
+## Ütemterv
 
 1–2. nap: séma + fetch/parse + statikus betöltő · 3. nap: mutatók + retenció
 · 4. nap: weboldalak · 5. nap: elemzés-oldalak + AI · 6. nap: tesztek,
