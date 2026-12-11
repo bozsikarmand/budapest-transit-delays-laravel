@@ -1,3 +1,5 @@
+[English](installation.md) · **Magyar**
+
 # Helyi telepítés nulláról (Laravel-verzió)
 
 A sorrendet tiszta környezeten is végigfuttattam (migráció + seed + 50/50

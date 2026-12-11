@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 /**
  * Aggregalt elemzesi mutatok epitese (Oracle: kfg_metrics csomag portja).
  *
- * FONTOS port-javitas (dokumentalva a MODSZERTAN.md-ben): az eredeti
+ * FONTOS port-javitas (dokumentalva a METHODOLOGY.md-ben): az eredeti
  * build_route_hourly/build_forecast/build_stop_day az EGESZ napot torli es
  * epiti ujra, mikozben az STU forrastabla 4 ora utan torlodik - igy a nap
  * vegen a kora reggeli orak elvesznek. A portban az orankenti build
@@ -467,7 +467,7 @@ class MetricsBuilder
                 continue;
             }
             // Az eredeti viselkedes hiven: a >24h GTFS-idok (ejszakai jaratok,
-            // pl. "25:30") a 24+ orakba kerulnek - ismert korlat, lasd MODSZERTAN.md
+            // pl. "25:30") a 24+ orakba kerulnek - ismert korlat, lasd METHODOLOGY.md
             $ora = intdiv($t->departure_secs, 3600);
             $counts[$t->route_id][$ora] = ($counts[$t->route_id][$ora] ?? 0) + 1;
         }

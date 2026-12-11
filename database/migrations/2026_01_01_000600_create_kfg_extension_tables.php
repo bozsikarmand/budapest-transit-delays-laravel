@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A FEJLESZTESI-IRANYOK lista teljesitese:
+ * A docs/roadmap.hu.md lista teljesitese:
  *  - kfg_push_subscription: in-app Web Push (VAPID) feliratkozasok
  *  - kfg_pred_headway: kovetesi szabalytalansag elorejelzese (CV-trend)
  *  - kfg_pred_stop: megalloszintu elorejelzes konfidencia-intervallummal

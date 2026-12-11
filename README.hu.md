@@ -9,7 +9,7 @@ Ez a repó a
 [budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
 (Oracle APEX + PL/SQL) rendszer **Laravel-portja**: ugyanaz a gyűjtő-logika,
 ugyanazok a mutatók és képernyők, hordozható PHP-stacken. A módszertan és a
-port során hozott javítások: [MODSZERTAN.md](MODSZERTAN.md).
+port során hozott javítások: [METHODOLOGY.hu.md](METHODOLOGY.hu.md).
 
 **Nyilvános példány:** https://kesesfigyelo-laravel.armands.dev (bejelentkezés
 nélkül; az adatok a BKK OpenData (CC BY 4.0) nyilvános adatai).
@@ -60,12 +60,12 @@ Továbbá:
   `lang/en.json`-ban, nyelvváltó a navigációban.
 - **Akadálymentesség**: a cél WCAG 2.2 AA. Az axe-core- és billentyűzetes
   ellenőrzés a CI-ban fut. Az élő oldalon a súlyos axe-hibák száma 1126-ról
-  0-ra csökkent ([docs/a11y/baseline.md](docs/a11y/baseline.md)). Részletek:
-  [ACCESSIBILITY.md](ACCESSIBILITY.md).
+  0-ra csökkent ([docs/a11y/baseline.hu.md](docs/a11y/baseline.hu.md)). Részletek:
+  [ACCESSIBILITY.hu.md](ACCESSIBILITY.hu.md).
 
 ## Figyelt vonalak (12+1)
 
-A `database/seeders/KfgSeeder.php` tölti be; az indoklás a MODSZERTAN.md-ben.
+A `database/seeders/KfgSeeder.php` tölti be; az indoklás a METHODOLOGY.hu.md-ben.
 
 | Vonal | Mód | Megjegyzés |
 |---|---|---|
@@ -223,21 +223,28 @@ AI, a push vagy az e-mail marad ki.
   GTFS-betöltés egyetlen tranzakcióban cseréli a menetrendet.
 - `scripts/cloud-init-oci.yml` és `scripts/cloud-init-hetzner.yml`:
   VM-előkészítés.
-- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md): lépésenkénti 24/7-es hosztolás
+- [docs/hosting-oci.hu.md](docs/hosting-oci.hu.md): lépésenkénti 24/7-es hosztolás
   OCI Always Free VM-en, PostgreSQL-lel.
 
 ## Dokumentáció
 
-- [MODSZERTAN.md](MODSZERTAN.md) – a mutatók definíciója, a döntések, az
-  ismert korlátok és a port során talált finomítások.
-- [docs/adatbazis-sema.md](docs/adatbazis-sema.md) – az adatbázisséma.
-- [docs/TELEPITES.md](docs/TELEPITES.md) – telepítés nulláról (helyi, konténer,
-  PostgreSQL).
-- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md) – hosztolás OCI-n.
-- [docs/TERV-egyoldalas.md](docs/TERV-egyoldalas.md) – egyoldalas projektterv.
-- [docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) – ami szándékosan
-  kimaradt, és hogyan tovább.
-- [ACCESSIBILITY.md](ACCESSIBILITY.md) – akadálymentességi nyilatkozat.
+Minden dokumentumnak van angol változata is (a `.hu` nélküli fájlnév).
+
+- [METHODOLOGY.hu.md](METHODOLOGY.hu.md) – a mutatók definíciója, a döntések,
+  az ismert korlátok és a port során talált finomítások.
+- [docs/database-schema.hu.md](docs/database-schema.hu.md) – az adatbázisséma.
+- [docs/installation.hu.md](docs/installation.hu.md) – telepítés nulláról
+  (helyi, konténer, PostgreSQL).
+- [docs/hosting-oci.hu.md](docs/hosting-oci.hu.md) – hosztolás OCI-n.
+- [ACCESSIBILITY.hu.md](ACCESSIBILITY.hu.md) – akadálymentességi nyilatkozat;
+  [docs/a11y/baseline.hu.md](docs/a11y/baseline.hu.md) – az audit kiinduló
+  állapota és a javítások.
+
+Belső munkajegyzetek, csak magyarul:
+
+- [docs/plan-one-page.hu.md](docs/plan-one-page.hu.md) – egyoldalas projektterv.
+- [docs/roadmap.hu.md](docs/roadmap.hu.md) – ami szándékosan kimaradt, és
+  hogyan tovább.
 
 ## Licenc
 

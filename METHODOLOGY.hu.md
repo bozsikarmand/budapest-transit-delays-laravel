@@ -1,3 +1,5 @@
+[English](METHODOLOGY.md) · **Magyar**
+
 # Módszertan – Késésfigyelő (Laravel-változat)
 
 Ez a dokumentum az APEX/Oracle-verzió MODSZERTAN.md-jének portja: ugyanazok a
@@ -217,5 +219,5 @@ megvalósítás ma – a mutatók definíciója továbbra is azonos.
    SQLite-on string, PG-n natív típus), és a `serve --no-reload` kell, mert a
    Laravel dev-szerver a `.env` jelenlétekor kiszűri a környezeti változókat
    (eltűnne a konténerből a `DB_CONNECTION=pgsql`). PG-s stack:
-   `docker-compose.pg.yml` + `docs/HOSTOLAS-OCI.md` (OCI Always Free VM,
+   `docker-compose.pg.yml` + `docs/hosting-oci.hu.md` (OCI Always Free VM,
    validálva).

@@ -54,7 +54,7 @@ class KfgSeeder extends Seeder
             );
         }
 
-        // A kivalasztott vonalak (12+1) - indoklas: MODSZERTAN.md
+        // A kivalasztott vonalak (12+1) - indoklas: METHODOLOGY.md
         $routes = [
             ['1',   'villamos, Vizivaros - Belvaros, suru forgalom'],
             ['2',   'villamos, Jozsefvaros - Koebanya, hosszu varosi szakasz'],

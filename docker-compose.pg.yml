@@ -7,7 +7,7 @@
 # A DB_* ertekeket ez a fajl felulirja (a kornyezeti valtozo erosebb, mint
 # a .env fajl).
 # A webes :8000 portot vagy kozvetlenul nyitod meg (OCI security list/
-# iptables), vagy ele teszel egy Caddy-t (lasd docs/HOSTOLAS-OCI.md).
+# iptables), vagy ele teszel egy Caddy-t (lasd docs/hosting-oci.md).
 
 services:
   db:

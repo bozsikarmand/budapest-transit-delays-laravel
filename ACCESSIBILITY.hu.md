@@ -1,3 +1,5 @@
+[English](ACCESSIBILITY.md) · **Magyar**
+
 # Akadálymentesség
 
 A Késésfigyelő célja, hogy mindenki használhassa: billentyűzettel, képernyőolvasóval, nagyítással, sötét témában és csökkentett mozgás beállítással is. A célszint a **WCAG 2.2 AA**.
@@ -18,7 +20,7 @@ A Késésfigyelő célja, hogy mindenki használhassa: billentyűzettel, képern
   - látható lapon nincs automatikus újratöltés, mert az megszakítaná a képernyőolvasót; a kezdőlapon „Frissítés” link jelzi az adatok idejét;
   - csökkentett mozgás beállításnál nincs animáció.
 
-A részletes audit, a kiinduló állapot és a javítások listája: [docs/a11y/baseline.md](docs/a11y/baseline.md).
+A részletes audit, a kiinduló állapot és a javítások listája: [docs/a11y/baseline.hu.md](docs/a11y/baseline.hu.md).
 
 ## Futtatás helyben
 

@@ -1,3 +1,5 @@
+Internal working note, Hungarian only.
+
 # Késésfigyelő – egyoldalas terv
 
 **Cél:** a budapesti közösségi közlekedés valós idejű (GTFS-RT) adatainak

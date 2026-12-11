@@ -9,7 +9,7 @@ This repository is the **Laravel port** of
 [budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
 (Oracle APEX + PL/SQL). It keeps the same collection logic, metrics and pages
 on a portable PHP stack. Methodology and the fixes found during the port are in
-[MODSZERTAN.md](MODSZERTAN.md) (Hungarian).
+[METHODOLOGY.md](METHODOLOGY.md).
 
 **Public instance:** https://kesesfigyelo-laravel.armands.dev (no login; data
 from BKK OpenData, CC BY 4.0).
@@ -59,11 +59,11 @@ Also:
 - **Accessibility**: target WCAG 2.2 AA. axe-core and keyboard checks run in CI.
   Serious axe issues on the live site went from 1126 to 0
   ([docs/a11y/baseline.md](docs/a11y/baseline.md)). Details:
-  [ACCESSIBILITY.md](ACCESSIBILITY.md) (Hungarian).
+  [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## Monitored lines (12+1)
 
-Seeded in `database/seeders/KfgSeeder.php`; the reasons are in MODSZERTAN.md.
+Seeded in `database/seeders/KfgSeeder.php`; the reasons are in METHODOLOGY.md.
 
 | Line | Mode | Note |
 |---|---|---|
@@ -218,21 +218,27 @@ e-mail is then missing.
   load replaces the timetable in a single transaction.
 - `scripts/cloud-init-oci.yml` and `scripts/cloud-init-hetzner.yml`: VM
   bootstrap.
-- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md): step-by-step 24/7 hosting on an
-  OCI Always Free VM with PostgreSQL (Hungarian).
+- [docs/hosting-oci.md](docs/hosting-oci.md): step-by-step 24/7 hosting on an
+  OCI Always Free VM with PostgreSQL.
 
-## Documentation (Hungarian)
+## Documentation
 
-- [MODSZERTAN.md](MODSZERTAN.md) – metric definitions, decisions, known
+Each document has a Hungarian version next to it (`*.hu.md`).
+
+- [METHODOLOGY.md](METHODOLOGY.md) – metric definitions, decisions, known
   limits, and the refinements found during the port.
-- [docs/adatbazis-sema.md](docs/adatbazis-sema.md) – database schema.
-- [docs/TELEPITES.md](docs/TELEPITES.md) – installation from scratch (local,
-  container, PostgreSQL).
-- [docs/HOSTOLAS-OCI.md](docs/HOSTOLAS-OCI.md) – hosting on OCI.
-- [docs/TERV-egyoldalas.md](docs/TERV-egyoldalas.md) – one-page project plan.
-- [docs/FEJLESZTESI-IRANYOK.md](docs/FEJLESZTESI-IRANYOK.md) – what was left out
-  on purpose, and next steps.
-- [ACCESSIBILITY.md](ACCESSIBILITY.md) – accessibility statement.
+- [docs/database-schema.md](docs/database-schema.md) – database schema.
+- [docs/installation.md](docs/installation.md) – installation from scratch
+  (local, container, PostgreSQL).
+- [docs/hosting-oci.md](docs/hosting-oci.md) – hosting on OCI.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md) – accessibility statement;
+  [docs/a11y/baseline.md](docs/a11y/baseline.md) – audit baseline and fixes.
+
+Internal working notes, Hungarian only:
+
+- [docs/plan-one-page.hu.md](docs/plan-one-page.hu.md) – one-page project plan.
+- [docs/roadmap.hu.md](docs/roadmap.hu.md) – what was left out on purpose, and
+  next steps.
 
 ## Licence
 

@@ -61,7 +61,7 @@ return new class extends Migration
         // Megalloszinu ORAS staging (port-javitas: az STU 4 oras retencioja
         // miatt a napi szintu ujraepites elvesztene a korai orakat - az oras
         // staging inkrementalisan ujraepitheto, a napi ebbol szarmazik.
-        // Reszletek: MODSZERTAN.md)
+        // Reszletek: METHODOLOGY.md)
         Schema::create('kfg_agg_stop_hour', function (Blueprint $table) {
             $table->string('route_id', 64);
             $table->date('nap');

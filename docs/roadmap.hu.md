@@ -1,3 +1,5 @@
+Internal working note, Hungarian only.
+
 # Fejlesztési irányok (TODO)
 
 A FEJLESZTÉSI-IRÁNYOK lista **teljesítve** (2026-10-20): az alábbi
@@ -35,7 +37,7 @@ emlékeként marad.
 - **SQLite az alapértelmezett** az egy-parancsos induláshoz; PostgreSQL
   támogatott (`.env` átírás).
 - **A 4 órás STU-retenció miatt** a port inkrementális órás buildet használ
-  (MODSZERTAN.md 6. pont) – így a kora reggeli órák sem vesznek el.
+  (METHODOLOGY.hu.md 6. pont) – így a kora reggeli órák sem vesznek el.
 - **2026-11-04 APEX-backport:** a kfg_agg_scheduled naponta egyszer épülő
   tervezett-járatszám-táblával az óránkénti build már nem számolja újra a
   statikus GTFS-t; az óránkénti futás inkrementális (obs-ablak + utolsó

@@ -1,3 +1,5 @@
+[English](database-schema.md) · **Magyar**
+
 # Adatbázis-séma (Késésfigyelő, Laravel)
 
 A nyers (raw) és a feldolgozott (parsed) adat **szigorúan külön táblákban**:
@@ -41,7 +43,7 @@ Dedup: részleges unique index `(feed_type, feed_timestamp)` az OK/NEW sorokon
 |---|---|
 | `kfg_agg_route_hour` | Vonali pontosság óránként: medián/P90/átlag késés, >5 perc %, megfigyelésszám |
 | `kfg_agg_route_day` | Napi vonali összesítés + megbízhatósági pontszám |
-| `kfg_agg_stop_hour` | Megállószintű ÓRÁS staging (port-javítás: az STU 4 órás ablaka miatt, lásd MODSZERTAN.md 6.) |
+| `kfg_agg_stop_hour` | Megállószintű ÓRÁS staging (port-javítás: az STU 4 órás ablaka miatt, lásd [METHODOLOGY.hu.md](../METHODOLOGY.hu.md) 6.) |
 | `kfg_agg_stop_day` | Megállószintű napi késésaggregátum (a „hol keletkezik a késés" elemzés) |
 | `kfg_agg_headway` | Követési idő 15 perces slotokban: átlag, szórás, CV, plusz várakozás |
 | `kfg_agg_missing` | Tervezett vs. megfigyelt járatok (vonal+óra, darabszám) |

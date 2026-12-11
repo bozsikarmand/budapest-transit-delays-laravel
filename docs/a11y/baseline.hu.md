@@ -1,3 +1,5 @@
+[English](baseline.md) · **Magyar**
+
 # Akadálymentességi audit: kiinduló állapot és javítások
 
 Cél: WCAG 2.2 AA megfelelés mind a 9 oldalon, világos és sötét témában.

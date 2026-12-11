@@ -22,4 +22,4 @@ adat áll. (A nyers feed-sorok a retenció miatt rövidebb ideig élnek; a minta
 | `kfg_vw_uptime.csv` | Folyamatossági pillanatkép: a megszakítás nélküli futás kezdete és hossza |
 | `kfg_daily_digest.csv` | A napi automatikus összefoglalók |
 
-Oszlopdefiníciók: [docs/adatbazis-sema.md](../docs/adatbazis-sema.md).
+Oszlopdefiníciók: [docs/database-schema.hu.md](../docs/database-schema.hu.md).

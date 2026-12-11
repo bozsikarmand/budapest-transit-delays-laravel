@@ -1,3 +1,5 @@
+[English](hosting-oci.md) · **Magyar**
+
 # Hostolás OCI Always Free VM-en (PostgreSQL-s verzió)
 
 Lépésről lépésre runbook: ingyenes, 24/7-es hosztolás az OCI Always Free
