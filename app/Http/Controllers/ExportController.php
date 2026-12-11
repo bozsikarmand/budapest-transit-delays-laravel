@@ -22,7 +22,7 @@ class ExportController extends Controller
     public function __invoke(string $report, ReportQueries $q)
     {
         if (isset(self::RENAMED[$report])) {
-            return redirect()->route('export', ['report' => self::RENAMED[$report]], 301);
+            return response('', 301, ['Location' => route('export', ['report' => self::RENAMED[$report]], false)]);
         }
 
         $reports = [

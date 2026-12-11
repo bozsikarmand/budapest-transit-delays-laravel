@@ -62,11 +62,17 @@ class PageSmokeTest extends TestCase
 
     public function test_old_hungarian_paths_redirect_permanently(): void
     {
-        $this->get('/vonal?route=4-6&nap=2026-12-01')
-            ->assertStatus(301)->assertRedirect('/route?route=4-6&nap=2026-12-01');
-        $this->get('/adatminoseg')->assertStatus(301)->assertRedirect('/data-quality');
-        $this->get('/nyelv/en')->assertStatus(301)->assertRedirect('/lang/en');
-        $this->get('/export/vonalak.csv')->assertStatus(301)->assertRedirect('/export/routes.csv');
+        // Relative Location headers, so the browser keeps https behind the tunnel.
+        foreach ([
+            '/vonal?route=4-6&nap=2026-12-01' => '/route?route=4-6&nap=2026-12-01',
+            '/adatminoseg' => '/data-quality',
+            '/nyelv/en' => '/lang/en',
+            '/export/vonalak.csv' => '/export/routes.csv',
+        ] as $old => $new) {
+            $response = $this->get($old);
+            $response->assertStatus(301);
+            $this->assertSame($new, $response->headers->get('Location'), $old);
+        }
     }
 
     public function test_export_unknown_report_is_404(): void

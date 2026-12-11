@@ -52,7 +52,9 @@ $permanent = function (string $to) {
     return function (Request $request) use ($to) {
         $query = $request->server('QUERY_STRING') ?: null;
 
-        return redirect($to.($query !== null ? '?'.$query : ''), 301);
+        // A relative Location keeps the browser on the scheme it came with: behind the
+        // Cloudflare tunnel the app itself only sees plain http.
+        return response('', 301, ['Location' => $to.($query !== null ? '?'.$query : '')]);
     };
 };
 foreach ([
