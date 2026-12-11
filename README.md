@@ -182,7 +182,7 @@ of a running system as CSV into `samples/` (see
 php artisan test        # or ./scripts/test.sh
 ```
 
-92 PHPUnit tests on in-memory SQLite with faked HTTP: protobuf decoding, delay
+94 PHPUnit tests on in-memory SQLite with faked HTTP: protobuf decoding, delay
 calculation, deduplication, aggregation, all pages, CSV export, AI fallback,
 Web Push cryptography (VAPID and RFC 8291 decryption), predictions, disruption
 cause analysis, digest e-mail, queue, locale, demo seeder.
