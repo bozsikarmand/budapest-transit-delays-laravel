@@ -186,7 +186,7 @@ aggregátumtábláit CSV-be exportálja a `samples/` mappába (lásd
 php artisan test        # vagy ./scripts/test.sh
 ```
 
-94 PHPUnit-teszt memóriabeli SQLite-on, hamisított HTTP-vel:
+95 PHPUnit-teszt memóriabeli SQLite-on, hamisított HTTP-vel:
 protobuf-dekódolás, késésszámítás, duplikátumszűrés, aggregáció, minden oldal,
 CSV-export, AI-fallback, Web Push kriptográfia (VAPID és RFC 8291
 visszafejtés), előrejelzések, zavar-ok-elemzés, digest-e-mail, queue,

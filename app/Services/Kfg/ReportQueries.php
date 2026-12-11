@@ -457,8 +457,18 @@ class ReportQueries
     /** Elorejelzes a kovetkezo orara. */
     public function predictions(): array
     {
+        // The table keeps every past forecast (key: route, day, hour); show only the newest one.
+        $latest = DB::table('kfg_pred_next')
+            ->orderByDesc('pred_nap')->orderByDesc('pred_ora')
+            ->first(['pred_nap', 'pred_ora']);
+        if ($latest === null) {
+            return [];
+        }
+
         return DB::table('kfg_pred_next as p')
             ->join('kfg_st_route as r', 'r.route_id', '=', 'p.route_id')
+            ->where('p.pred_nap', $latest->pred_nap)
+            ->where('p.pred_ora', $latest->pred_ora)
             ->orderByDesc('p.pred_score')
             ->get(['r.route_short_name as vonal', 'p.pred_score as vart_pontszam', 'p.days_used as elozmeny_napok'])
             ->all();

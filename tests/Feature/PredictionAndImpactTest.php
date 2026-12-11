@@ -239,4 +239,24 @@ class PredictionAndImpactTest extends TestCase
         $this->assertEqualsWithDelta(3.0, (float) $stopPred[0]->vart_keses_perc, 0.1);
         $this->assertLessThan((float) $stopPred[0]->felso_perc, (float) $stopPred[0]->vart_keses_perc);
     }
+
+    public function test_predictions_show_only_the_newest_forecast(): void
+    {
+        DB::table('kfg_pred_next')->delete();
+        $tegnap = Carbon::parse($this->nap)->subDay()->toDateString();
+        $row = fn (string $nap, int $ora, float $score) => [
+            'route_id' => 'R46', 'pred_nap' => $nap, 'pred_ora' => $ora,
+            'pred_score' => $score, 'days_used' => 1, 'computed_at' => now()->utc(),
+        ];
+        DB::table('kfg_pred_next')->insert([
+            $row($tegnap, 13, 50.0),
+            $row($this->nap, 12, 60.0),
+            $row($this->nap, 13, 70.0),
+        ]);
+
+        $rows = app(ReportQueries::class)->predictions();
+
+        $this->assertCount(1, $rows);
+        $this->assertEquals(70.0, $rows[0]->vart_pontszam);
+    }
 }
