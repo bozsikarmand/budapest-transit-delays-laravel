@@ -7,6 +7,6 @@ class FeaturesController extends Controller
 {
     public function __invoke()
     {
-        return view('funkciok');
+        return view('features');
     }
 }

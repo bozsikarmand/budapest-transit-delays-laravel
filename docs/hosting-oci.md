@@ -84,7 +84,7 @@ processes the `kfg` queue.)
 ## 6. Check
 
 - `http://<VM-IP>:8000` – the site is up
-- `http://<VM-IP>:8000/adatminoseg` – the continuity counter is increasing
+- `http://<VM-IP>:8000/data-quality` – the continuity counter is increasing
 - `http://<VM-IP>:8000/api/push/key` – `{"configured":true,...}`
 - In the browser: the "Push notifications here" button in the navigation
   subscribes

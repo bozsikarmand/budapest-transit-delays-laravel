@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 /**
  * Nyelvvaltas (APEX 10. oldal paritasa): alapertelmezett magyar,
- * a /nyelv/{locale} atallitja a sessiont, a UI azonnal valt.
+ * a /lang/{locale} atallitja a sessiont, a UI azonnal valt.
  */
 class LocaleTest extends TestCase
 {
@@ -28,20 +28,20 @@ class LocaleTest extends TestCase
 
     public function test_angolra_valtas_megmarad(): void
     {
-        $this->get('/nyelv/en')->assertRedirect();
+        $this->get('/lang/en')->assertRedirect();
 
         $response = $this->get('/');
         $response->assertOk();
         $response->assertSee('Budapest Transit Delay Monitor');
         $response->assertSee('lang="en"', escape: false);
         // a nyelvvalto gombok elerhetok angolul is
-        $response->assertSee('/nyelv/hu', escape: false);
+        $response->assertSee('/lang/hu', escape: false);
     }
 
     public function test_visszavaltas_magyarra(): void
     {
-        $this->get('/nyelv/en');
-        $this->get('/nyelv/hu');
+        $this->get('/lang/en');
+        $this->get('/lang/hu');
 
         $response = $this->get('/');
         $response->assertSee('Késésfigyelő');
@@ -50,13 +50,13 @@ class LocaleTest extends TestCase
 
     public function test_ismeretlen_nyelv_404(): void
     {
-        $this->get('/nyelv/de')->assertNotFound();
+        $this->get('/lang/de')->assertNotFound();
     }
 
     public function test_ai_hiba_uzenet_angolul(): void
     {
         // Groq-kulcs nelkul az AI-visszates angolul is azonnali (hiba-JSON)
-        $this->get('/nyelv/en');
+        $this->get('/lang/en');
 
         $response = $this->postJson('/api/ai/chat', ['message' => 'test']);
 
@@ -81,7 +81,7 @@ class LocaleTest extends TestCase
         $this->app->forgetInstance('session');
         $this->app->forgetInstance('session.store');
 
-        $valtas = $this->get('/nyelv/en');
+        $valtas = $this->get('/lang/en');
         $sessionCookie = collect($valtas->headers->getCookies())
             ->first(fn ($c) => str_starts_with($c->getName(), 'kesesfigyelo-session'));
         $this->assertNotNull($sessionCookie);
@@ -112,8 +112,8 @@ class LocaleTest extends TestCase
             ->filter()->all();
         $tulajdonnevek = ['Késésfigyelő', 'FUTÁR'];
 
-        $this->get('/nyelv/en');
-        foreach (['/', '/vonal', '/terkep', '/osszehasonlitas', '/naptar', '/elemzes', '/adatminoseg', '/haromnap', '/funkciok'] as $url) {
+        $this->get('/lang/en');
+        foreach (['/', '/route', '/map', '/compare', '/calendar', '/analysis', '/data-quality', '/three-days', '/features'] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $szoveg = html_entity_decode(strip_tags(preg_replace('#<(script|style)\b.*?</\1>#s', '', $html)));
             $szoveg = str_replace(array_merge($adat, $tulajdonnevek), '', $szoveg);

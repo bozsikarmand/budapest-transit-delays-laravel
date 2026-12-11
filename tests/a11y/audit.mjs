@@ -14,14 +14,14 @@ const BASE = (process.env.BASE_URL || 'http://localhost:8000').replace(/\/$/, ''
 const LABEL = process.argv[2] || 'run';
 const PAGES = [
   ['/', 'Áttekintő'],
-  ['/vonal', 'Vonal részletesen'],
-  ['/terkep', 'Térkép'],
-  ['/osszehasonlitas', 'Összehasonlítás'],
-  ['/naptar', 'Naptár'],
-  ['/elemzes', 'Elemzés'],
-  ['/adatminoseg', 'Adatminőség'],
-  ['/haromnap', '3 nap egyben'],
-  ['/funkciok', 'Funkciók'],
+  ['/route', 'Vonal részletesen'],
+  ['/map', 'Térkép'],
+  ['/compare', 'Összehasonlítás'],
+  ['/calendar', 'Naptár'],
+  ['/analysis', 'Elemzés'],
+  ['/data-quality', 'Adatminőség'],
+  ['/three-days', '3 nap egyben'],
+  ['/features', 'Funkciók'],
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 

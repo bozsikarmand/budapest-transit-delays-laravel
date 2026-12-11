@@ -76,7 +76,7 @@ docker compose -f docker-compose.pg.yml logs -f app
 ## 6. Ellenőrzés
 
 - `http://<VM-IP>:8000` – az oldal él
-- `http://<VM-IP>:8000/adatminoseg` – a folyamatossági számláló nő
+- `http://<VM-IP>:8000/data-quality` – a folyamatossági számláló nő
 - `http://<VM-IP>:8000/api/push/key` – `{"configured":true,...}`
 - Böngészőben: a navigáció „Push-értesítés itt" gombja feliratkozik
 

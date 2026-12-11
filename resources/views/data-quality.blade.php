@@ -56,7 +56,7 @@
     :headers="[__('Óra'), __('Feed'), __('Lekérdezések'), __('Sikeres'), __('Hibás'), __('Perc lefedve'), __('Átlagos méret (B)')]"
     :rows="collect($fetchOra)->map(fn($r) => [$r->ora, $r->feed, $r->lekerdezesek, $r->sikeres, $r->hibas, $r->perc_lefedve, $r->atlag_meret])"
     :numeric-cols="[2, 3, 4, 5, 6]"
-    export="adatminoseg"
+    export="data-quality"
 />
 
 <x-table

@@ -46,7 +46,7 @@ class PageSmokeTest extends TestCase
 
     public function test_all_pages_return_200(): void
     {
-        foreach (['/', '/vonal', '/terkep', '/osszehasonlitas', '/naptar', '/elemzes', '/adatminoseg', '/haromnap', '/funkciok'] as $url) {
+        foreach (['/', '/route', '/map', '/compare', '/calendar', '/analysis', '/data-quality', '/three-days', '/features'] as $url) {
             $response = $this->get($url);
             $this->assertSame(200, $response->status(), "Az oldal nem 200: {$url}");
         }
@@ -54,10 +54,19 @@ class PageSmokeTest extends TestCase
 
     public function test_csv_export(): void
     {
-        $response = $this->get('/export/vonalak.csv');
+        $response = $this->get('/export/routes.csv');
         $response->assertStatus(200);
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('4-6', $response->streamedContent());
+    }
+
+    public function test_old_hungarian_paths_redirect_permanently(): void
+    {
+        $this->get('/vonal?route=4-6&nap=2026-12-01')
+            ->assertStatus(301)->assertRedirect('/route?route=4-6&nap=2026-12-01');
+        $this->get('/adatminoseg')->assertStatus(301)->assertRedirect('/data-quality');
+        $this->get('/nyelv/en')->assertStatus(301)->assertRedirect('/lang/en');
+        $this->get('/export/vonalak.csv')->assertStatus(301)->assertRedirect('/export/routes.csv');
     }
 
     public function test_export_unknown_report_is_404(): void

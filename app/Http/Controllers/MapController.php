@@ -9,7 +9,7 @@ class MapController extends Controller
 {
     public function __invoke(ReportQueries $q)
     {
-        return view('terkep', [
+        return view('map', [
             'stops' => $q->mapStops(),
             'vehicles' => $q->mapVehicles(),
         ]);

@@ -34,7 +34,7 @@ class CalendarController extends Controller
             ];
         }
 
-        return view('naptar', [
+        return view('calendar', [
             'matrix' => $matrix,
             'days' => $days,
             'headers' => $headers,

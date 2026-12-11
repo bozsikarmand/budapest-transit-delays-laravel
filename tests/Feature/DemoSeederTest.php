@@ -58,12 +58,12 @@ class DemoSeederTest extends TestCase
     {
         $this->artisan('kfg:demo', ['--days' => 3])->assertSuccessful();
 
-        foreach (['/', '/vonal', '/terkep', '/osszehasonlitas', '/naptar', '/elemzes', '/adatminoseg', '/haromnap'] as $url) {
+        foreach (['/', '/route', '/map', '/compare', '/calendar', '/analysis', '/data-quality', '/three-days'] as $url) {
             $response = $this->get($url)->assertOk();
             $this->assertStringNotContainsString(__('Még nincs adat'), $response->getContent(), "Ures tabla: {$url}");
         }
         $this->get('/')->assertSee('4-6')->assertSee('Tegnap');
-        $this->get('/export/vonalak.csv')->assertOk();
+        $this->get('/export/routes.csv')->assertOk();
     }
 
     public function test_demo_is_deterministic(): void

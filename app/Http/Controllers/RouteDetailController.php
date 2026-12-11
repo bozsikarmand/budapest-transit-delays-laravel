@@ -30,7 +30,7 @@ class RouteDetailController extends Controller
         $mtHours = collect($maChart)->pluck('ora')->merge(collect($tegnapChart)->pluck('ora'))
             ->unique()->sort()->values();
 
-        return view('vonal', [
+        return view('route', [
             'lov' => $lov,
             'routeId' => $routeId,
             'oraChart' => $routeId ? $q->routeHourlyToday($routeId) : [],

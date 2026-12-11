@@ -9,7 +9,7 @@ class ThreeDayController extends Controller
 {
     public function __invoke(ReportQueries $q)
     {
-        return view('haromnap', [
+        return view('three-days', [
             'rangsor' => $q->rankingAllTime(),
             'hianyzo' => $q->missingAllTime(),
             'orai' => $q->hourlyAllTime(),

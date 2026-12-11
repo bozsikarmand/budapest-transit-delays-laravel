@@ -45,7 +45,7 @@
     :headers="[__('Vonal'), __('Óra'), __('Órai >5 perc (%)'), __('Napi átlag (%)')]"
     :rows="collect($alerts)->map(fn($a) => [$a->vonal, $a->ora, $a->orai_pct, $a->napi_atlag_pct])"
     :numeric-cols="[1, 2, 3]"
-    export="riasztasok"
+    export="alerts"
     caption="{{ __('A rendszer óránként összeveti minden vonal pontosságát a saját napi átlagával - ha egy órában szokatlanul sokat késnek a járatok (+20 pontnál nagyobb eltérés), itt jelenik meg a jelzés. Üres lista = minden vonal a megszokottan megy. Push-értesítés a fejléc harang ikonjával kapcsolható.') }}"
 />
 
@@ -108,7 +108,7 @@
     :headers="[__('Vonal'), __('Megfigyelések (db)'), __('Járat-megfigyelések'), __('Átlagos medián késés (perc)'), __('Átlagos P90 késés (perc)'), __('>5 perc késés (%)')]"
     :rows="collect($routes)->map(fn($r) => [$r->vonal, $r->megfigyelesek, $r->jarat_megfigyelesek, $r->atlag_median_perc, $r->atlag_p90_perc, $r->pct_gt5])"
     :numeric-cols="[1, 2, 3, 4, 5]"
-    export="vonalak"
+    export="routes"
     caption="{{ __('A táblázat ugyanazokat a vonalakat sorolja ki számszerűen - minden szám mögött ennyi megfigyelés áll, így látható, mennyire megbízható az adat.') }}"
 />
 @endsection

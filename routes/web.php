@@ -12,6 +12,7 @@ use App\Http\Controllers\PushController;
 use App\Http\Controllers\QualityController;
 use App\Http\Controllers\RouteDetailController;
 use App\Http\Controllers\ThreeDayController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,26 +23,45 @@ use Illuminate\Support\Facades\Route;
 | az APEX-verzio "No Authentication" dontese itt is ervenyes.
 */
 
-Route::get('/', HomeController::class)->name('home');                          // 1. Attekinto
-Route::get('/vonal', RouteDetailController::class)->name('vonal');             // 2. Vonal reszletesen
-Route::get('/terkep', MapController::class)->name('terkep');                   // 5. Terkep
-Route::get('/osszehasonlitas', CompareController::class)->name('osszehasonlitas'); // 8. Osszehasonlitas
-Route::get('/naptar', CalendarController::class)->name('naptar');              // 6. Naptar
-Route::get('/elemzes', AnalysisController::class)->name('elemzes');            // 4. Elemzes
-Route::get('/adatminoseg', QualityController::class)->name('adatminoseg');     // 3. Adatminoseg
-Route::get('/haromnap', ThreeDayController::class)->name('haromnap');          // 9. 3 nap egyben
-Route::get('/funkciok', FeaturesController::class)->name('funkciok');          // 7. Funkciok
+Route::get('/', HomeController::class)->name('home');                              // 1. Overview
+Route::get('/route', RouteDetailController::class)->name('route');                 // 2. Route detail
+Route::get('/map', MapController::class)->name('map');                             // 5. Map
+Route::get('/compare', CompareController::class)->name('compare');                 // 8. Compare
+Route::get('/calendar', CalendarController::class)->name('calendar');              // 6. Calendar
+Route::get('/analysis', AnalysisController::class)->name('analysis');              // 4. Analysis
+Route::get('/data-quality', QualityController::class)->name('data-quality');       // 3. Data quality
+Route::get('/three-days', ThreeDayController::class)->name('three-days');          // 9. Three days at once
+Route::get('/features', FeaturesController::class)->name('features');              // 7. Features
 
-// Nyelvvaltas (APEX 10. oldal paritasa: preferencia + visszairanyitas)
-Route::get('/nyelv/{locale}', function (string $locale) {
+// Language switch (parity with APEX page 10: preference + redirect back)
+Route::get('/lang/{locale}', function (string $locale) {
     abort_unless(in_array($locale, ['hu', 'en'], true), 404);
     session(['locale' => $locale]);
 
     return redirect()->back(fallback: route('home'));
 })->name('locale.switch');
 
-// CSV-export minden tablazathoz
+// CSV export for every table
 Route::get('/export/{report}.csv', ExportController::class)->name('export');
+
+/*
+| The Hungarian paths used until December 2026 redirect permanently to the
+| English ones, keeping the query string, so old links and bookmarks work.
+*/
+$permanent = function (string $to) {
+    return function (Request $request) use ($to) {
+        $query = $request->server('QUERY_STRING') ?: null;
+
+        return redirect($to.($query !== null ? '?'.$query : ''), 301);
+    };
+};
+foreach ([
+    'vonal' => 'route', 'terkep' => 'map', 'osszehasonlitas' => 'compare', 'naptar' => 'calendar',
+    'elemzes' => 'analysis', 'adatminoseg' => 'data-quality', 'haromnap' => 'three-days', 'funkciok' => 'features',
+] as $old => $new) {
+    Route::get('/'.$old, $permanent('/'.$new));
+}
+Route::get('/nyelv/{locale}', fn (Request $request, string $locale) => $permanent('/lang/'.$locale)($request));
 
 // AI-asszisztens (Groq)
 Route::post('/api/ai/chat', [AiController::class, 'chat'])->name('ai.chat');

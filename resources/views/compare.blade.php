@@ -5,7 +5,7 @@
 @section('content')
 <h1 style="margin-top:0">{{ __('Vonalak összehasonlítása') }}</h1>
 
-<form class="kfg-filter" method="get" action="{{ route('osszehasonlitas') }}">
+<form class="kfg-filter" method="get" action="{{ route('compare') }}">
     <label for="a">{{ __('A vonal') }}</label>
     <select id="a" name="a">
         @foreach($lov as $short => $rid)

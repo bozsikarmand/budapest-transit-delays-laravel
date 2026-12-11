@@ -28,7 +28,7 @@ class CompareController extends Controller
         $hours = collect($chartA)->pluck('ora')->merge(collect($chartB)->pluck('ora'))
             ->unique()->sort()->values();
 
-        return view('osszehasonlitas', [
+        return view('compare', [
             'lov' => $lov,
             'routeA' => $routeA,
             'routeB' => $routeB,

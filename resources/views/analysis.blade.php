@@ -27,7 +27,7 @@
     :headers="[__('Vonal'), __('Pontszám'), __('Megfigyelések (db)'), __('Medián késés (perc)'), __('>5 perc (%)')]"
     :rows="collect($rangsor)->map(fn($r) => [$r->vonal, $r->pontszam, $r->megfigyelesek, $r->median_perc, $r->pct_gt5])"
     :numeric-cols="[1, 2, 3, 4]"
-    export="rangsor"
+    export="ranking"
 />
 
 <x-chart
@@ -46,7 +46,7 @@
     :headers="[__('Vonal'), __('Várt pontszám'), __('Előzmény (nap)')]"
     :rows="collect($elorejelzes)->map(fn($r) => [$r->vonal, $r->vart_pontszam, $r->elozmeny_napok])"
     :numeric-cols="[1, 2]"
-    export="elorejelzes"
+    export="predictions"
     caption="{{ __('A táblázat a következő órára várható megbízhatósági pontszámot mutatja vonalanként - az előrejelzés az adott óra korábbi napokbeli átlagán alapul (az előzmény-napok száma mindig látható). Ahogy gyűlik a többnapos adat, az előrejelzés egyre pontosabb lesz, és a rendszer a későbbiekben a visszamérést is tárolja.') }}"
 />
 
@@ -55,7 +55,7 @@
     :headers="[__('Csapadék'), __('Átlagos >5 perc (%)'), __('Óra-megfigyelések')]"
     :rows="collect($idojaras)->map(fn($r) => [$r->csapadek, $r->atlag_gt5_pct, $r->ora_megfigyelesek])"
     :numeric-cols="[1, 2]"
-    export="idojaras"
+    export="weather"
     caption="{{ __('A táblázat azt vizsgálja, hogy a csapadékos órákban átlagosan többet késnek-e a járatok - az open-meteo ingyenes időjárás-adatával párosítva. Figyelem: az eredmény korreláció, nem ok-okozat, és a minta mérete (az óra-megfigyelések száma) minden sorban látszik.') }}"
 />
 
@@ -64,7 +64,7 @@
     :headers="[__('Óra típusa'), __('Átlagos >5 perc (%)'), __('Óra-megfigyelések')]"
     :rows="collect($zavarok)->map(fn($r) => [$r->allapot, $r->atlag_gt5_pct, $r->ora_megfigyelesek])"
     :numeric-cols="[1, 2]"
-    export="zavarok"
+    export="disruptions"
     caption="{{ __('A BKK zavar-feedjei alapján azon órákat, amikor a kiválasztott vonalainkat érintő forgalmi zavart jelzett a rendszer, összevetettük a zavar nélküli órákkal - hogy látszik, mennyit ront a pontosságon egy bejelentett zavar.') }}"
 />
 
@@ -73,7 +73,7 @@
     :headers="[__('Nap'), __('Óra'), __('Vonal'), __('Zavar'), __('Zavaros óra >5 perc (%)'), __('Az óra átlaga (%)'), __('Eltérés (pont)')]"
     :rows="collect($zavarOk)->map(fn($r) => [$r->nap, $r->ora, $r->vonal, \Illuminate\Support\Str::limit($r->zavar, 60), $r->zavaros_ora_pct, $r->atlag_pct, $r->elteres_pct])"
     :numeric-cols="[1, 4, 5, 6]"
-    export="zavar-ok"
+    export="disruption-impact"
     caption="{{ __('A táblázat visszaméri a konkrét zavarokat: a zavart tartalmazó óra >5 perces késésarányát összevetjük ugyanannak az órának az eddigi napokbeli átlagával. A pozitív eltérés azt mutatja, hogy az adott zavar valóban romlást okozott (nem puszta egybeesés).') }}"
 />
 
@@ -91,7 +91,7 @@
     :headers="[__('Vonal'), __('Óra'), __('Tervezett'), __('Megfigyelt'), __('Hiányzik')]"
     :rows="collect($hianyzo)->map(fn($r) => [$r->vonal, $r->ora, $r->tervezett, $r->megfigyelt, $r->hianyzik])"
     :numeric-cols="[1, 2, 3, 4]"
-    export="hianyzo"
+    export="missing"
 />
 
 <x-chart
@@ -108,6 +108,6 @@
     :headers="[__('Vonal'), __('Óra'), __('Medián hiba (mp)'), __('1 percen belül (%)'), __('Megfigyelések')]"
     :rows="collect($forecast)->map(fn($r) => [$r->vonal, $r->ora, $r->med_hiba_s, $r->egy_percen_belul_pct, $r->megfigyelesek])"
     :numeric-cols="[1, 2, 3, 4]"
-    export="forecast"
+    export="forecast-accuracy"
 />
 @endsection

@@ -5,7 +5,7 @@
 @section('content')
 <h1 style="margin-top:0">{{ __('Vonal részletesen') }}</h1>
 
-<form class="kfg-filter" method="get" action="{{ route('vonal') }}">
+<form class="kfg-filter" method="get" action="{{ route('route') }}">
     <label for="vonal">{{ __('Vonal') }}</label>
     <select id="vonal" name="vonal">
         @foreach($lov as $short => $rid)

@@ -16,7 +16,7 @@
     :headers="[__('Vonal'), __('Napok (db)'), __('Medián késés (perc)'), __('P90 késés (perc)'), __('>5 perc (%)'), __('Pontszám'), __('Megfigyelés (db)')]"
     :rows="collect($rangsor)->map(fn($r) => [$r->vonal, $r->napok, $r->median_perc, $r->p90_perc, $r->pct_gt5, $r->pontszam, $r->megfigyeles])"
     :numeric-cols="[1, 2, 3, 4, 5, 6]"
-    export="rangsor_teljes"
+    export="ranking-all-time"
     caption="{{ __('A teljes időszak átlaga vonalanként - a „napok" oszlop mutatja, hány napon át, a megfigyelésszám pedig azt, hogy ez nem pár mérésből áll. Ez a fő rangsor: a legpontosabb és a legkevésbé megbízható vonal a teljes időszak együttesén.') }}"
 />
 

@@ -10,7 +10,7 @@ class QualityController extends Controller
 {
     public function __invoke(ReportQueries $q, UptimeService $uptime)
     {
-        return view('adatminoseg', [
+        return view('data-quality', [
             'uptime' => $uptime->current(),
             'apiCards' => $q->apiStatusCards(),
             'fetchOra' => $q->qualityHourly(),

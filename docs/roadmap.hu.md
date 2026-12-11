@@ -47,5 +47,5 @@ emlékeként marad.
 - **Kétnyelvű UI (2026-11-04, APEX-paritás):** a teljes felület magyar
   elsődlegességgel angolul is elérhető. A forrásszövegek a Blade-fájlokban
   maradnak (a magyar kulcs = szöveg), az angol fordítás a `lang/en.json`-ban;
-  a nyelvváltó a navigációban (`/nyelv/{locale}`, session-preferencia, az
+  a nyelvváltó a navigációban (`/lang/{locale}`, session-preferencia, az
   AI-asszisztens is a választott nyelven válaszol).

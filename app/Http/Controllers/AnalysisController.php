@@ -17,7 +17,7 @@ class AnalysisController extends Controller
         $chartHours = collect($chart46)->pluck('ora')->merge(collect($chart4)->pluck('ora'))
             ->unique()->sort()->values();
 
-        return view('elemzes', [
+        return view('analysis', [
             'top3' => $q->top3Bottom3(),
             'rangsor' => $q->rankingToday(),
             'chartHours' => $chartHours,
