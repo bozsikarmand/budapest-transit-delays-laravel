@@ -8,7 +8,7 @@
 <div class="kfg-region">
     <h2>{{ __('Mit és hogyan mérünk?') }}</h2>
     <div class="kfg-region-body">
-        <p style="margin:0">{!! __('A megbízhatóságot nem egyszerűen „hány perc a késés"-sel mérjük, hanem <strong>medián + 90. percentilis indulási késéssel</strong> és az <strong>5 percnél nagyobb késések arányával</strong> – így egy-egy elakadt jármű nem torzítja el az egész vonal képét. Sűrű vonalon (4-6) a menetrendi késés helyett a <strong>járművek követési szabálytalansága</strong> számít, mert az utas úgyis felszáll az elsőre – a plusz várakozás a követés szórásából adódik. A teljes definíció a MODSZERTAN.md-ben olvasható.') !!}</p>
+        <p style="margin:0">{!! __('A megbízhatóságot nem egyszerűen „hány perc a késés"-sel mérjük, hanem <strong>medián + 90. percentilis indulási késéssel</strong> és az <strong>5 percnél nagyobb késések arányával</strong> – így egy-egy elakadt jármű nem torzítja el az egész vonal képét. Sűrű vonalon (4-6) a menetrendi késés helyett a <strong>járművek követési szabálytalansága</strong> számít, mert az utas úgyis felszáll az elsőre – a plusz várakozás a követés szórásából adódik. A teljes definíció a METHODOLOGY.hu.md-ben olvasható.') !!}</p>
     </div>
 </div>
 

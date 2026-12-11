@@ -18,7 +18,7 @@
             <div class="kfg-cards">
                 <div class="kfg-card">
                     <div class="kfg-card-title">{{ __('Eltélt idő megszakítás nélkül') }}</div>
-                    <div class="kfg-card-value" id="kfg-uptime" data-run-start="{{ \Carbon\Carbon::parse($uptime['run_start'], 'UTC')->toIso8601String() }}">{{ $uptime['szoveg'] }}</div>
+                    <div class="kfg-card-value" id="kfg-uptime" data-run-start="{{ \Carbon\Carbon::parse($uptime['run_start'], 'UTC')->toIso8601String() }}">{{ \App\Services\Kfg\UptimeService::label($uptime) }}</div>
                 </div>
                 <div class="kfg-card">
                     <div class="kfg-card-title">{{ __('A szakasz kezdete (budapesti idő)') }}</div>

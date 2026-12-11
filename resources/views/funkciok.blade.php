@@ -7,7 +7,7 @@
 
 <div class="kfg-region">
     <div class="kfg-region-body">
-        <p style="margin:0">{{ __('Ez az oldal összegzi, mit tud a rendszer: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a FEJLESZTÉSI-IRÁNYOK.md fájllal együtt értendő – ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.') }}</p>
+        <p style="margin:0">{{ __('Ez az oldal összegzi, mit tud a rendszer: az alapfunkciókat és az extrákat a készültségi fokukkal. A lista a repó README-jével és a docs/roadmap.hu.md fájllal együtt értendő – ami „tervben" áll, ott az ntfy-s vagy más megoldás már most is működik.') }}</p>
     </div>
 </div>
 
@@ -25,7 +25,7 @@
         [__('3 nap megszakítás nélküli futás'), __('✓ kész'), __('az Adatminőség oldalon ezredmp-pontosan bizonyítva')],
         [__('Újrafuttathatóság'), __('✓ kész'), __('nyers/feldolgozott szétválasztás, tesztek a kulcslogikára')],
     ]"
-    caption="{{ __('Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, MODSZERTAN) és az Adatminőség oldalon megnézhető a bizonyíték.') }}"
+    caption="{{ __('Az alapfunkciók mindegyike elkészült és élő adatokkal működik - az állítások mögött a repóban (README, METHODOLOGY) és az Adatminőség oldalon megnézhető a bizonyíték.') }}"
 />
 
 <x-table
@@ -52,6 +52,6 @@
         [__('E-mail-értesítés'), __('✓ kész (100%)'), __('a napi digestből, DIGEST_MAIL_TO beállítással')],
         [__('Queue-feldolgozás'), __('✓ kész (100%)'), __('kfg:parse --queue + queue:worker (skálázás 50+ vonalhoz)')],
     ]"
-    caption="{{ __('A FEJLESZTÉSI-IRÁNYOK.md lista teljesítve: minden tervben szereplő elem elkészült; az ntfy-s csatorna továbbra is működik tartaléknak.') }}"
+    caption="{{ __('A docs/roadmap.hu.md lista teljesítve: minden tervben szereplő elem elkészült; az ntfy-s csatorna továbbra is működik tartaléknak.') }}"
 />
 @endsection

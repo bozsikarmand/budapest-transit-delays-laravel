@@ -25,7 +25,7 @@ class PushController extends Controller
     public function subscribe(Request $request, WebPushService $push): JsonResponse
     {
         if (! $push->isConfigured()) {
-            return response()->json(['error' => 'A push nincs konfiguralva (kfg:push-keys).'], 503);
+            return response()->json(['error' => __('A push nincs konfiguralva (kfg:push-keys).')], 503);
         }
 
         $data = $request->validate([

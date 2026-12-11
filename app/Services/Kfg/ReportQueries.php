@@ -114,7 +114,7 @@ class ReportQueries
             ],
             [
                 'cim' => __('Folyamatos rögzítés'),
-                'ertek' => $upt['szoveg'],
+                'ertek' => UptimeService::label($upt),
                 'felirat' => __('Megszakítás nélküli adatrögzítés · ezredmásodperc-pontos'),
                 'uptime' => $upt,
             ],

@@ -50,11 +50,7 @@ PROMPT;
 
         $apiKey = $config->groqApiKey();
         if (! $apiKey) {
-            $reply = app()->getLocale() === 'en'
-                ? 'The AI assistant has no Groq API key configured '
-                    .'(php artisan kfg:set-key --groq). The other pages work without it.'
-                : 'Az AI-asszisztenshez nincs beállítva Groq API-kulcs '
-                    .'(php artisan kfg:set-key --groq). A többi oldal működik nélküle.';
+            $reply = __('Az AI-asszisztenshez nincs beállítva Groq API-kulcs (php artisan kfg:set-key --groq). A többi oldal működik nélküle.');
 
             return response()->json(['reply' => $reply], 200);
         }

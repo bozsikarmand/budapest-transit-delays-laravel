@@ -1183,10 +1183,17 @@ class MetricsBuilder
         $legjobbPerc = round($legjobb->median_delay_s / 60, 1);
         $legrosszabbPerc = round($legrosszabb->median_delay_s / 60, 1);
 
-        $szoveg = "Tegnap ({$nap}): atlagos median keses {$atlag} perc. "
-            ."Legpontosabb: {$legjobb->route_short_name} ({$legjobbPerc} perc), "
-            ."legrosszabb: {$legrosszabb->route_short_name} ({$legrosszabbPerc} perc). "
-            ."Hianyzo jaratok: {$hianyzo}, riasztasok: {$riasztas}.";
+        // az utemezett futas a config('app.locale') nyelven fut (alapbol hu)
+        $szoveg = __('Tegnap (:nap): atlagos median keses :atlag perc. Legpontosabb: :legjobb (:legjobb_perc perc), legrosszabb: :legrosszabb (:legrosszabb_perc perc). Hianyzo jaratok: :hianyzo, riasztasok: :riasztas.', [
+            'nap' => $nap,
+            'atlag' => $atlag,
+            'legjobb' => $legjobb->route_short_name,
+            'legjobb_perc' => $legjobbPerc,
+            'legrosszabb' => $legrosszabb->route_short_name,
+            'legrosszabb_perc' => $legrosszabbPerc,
+            'hianyzo' => $hianyzo,
+            'riasztas' => $riasztas,
+        ]);
 
         DB::table('kfg_daily_digest')->insert([
             'nap' => $nap,

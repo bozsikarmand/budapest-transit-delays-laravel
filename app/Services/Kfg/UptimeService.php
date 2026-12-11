@@ -37,6 +37,23 @@ class UptimeService
         return self::describe($runStart);
     }
 
+    /**
+     * A 'szoveg' a felulet nyelven (__()); a 'szoveg' kulcs maga valtozatlan
+     * marad, mert a mintaexport (kfg:export-samples) gepi kimenete.
+     *
+     * @param  array{run_start: string|null, nap: int, ora: int, perc: int, mp: int, ezredmp: int}  $upt
+     */
+    public static function label(array $upt): string
+    {
+        if ($upt['run_start'] === null) {
+            return __('Még nincs sikeres rögzítés');
+        }
+
+        return ($upt['nap'] > 0 ? $upt['nap'].' '.__('nap').' ' : '')
+            .$upt['ora'].' '.__('óra').' '.$upt['perc'].' '.__('perc').' '
+            .$upt['mp'].' '.__('mp').' '.$upt['ezredmp'].' '.__('ezredmp');
+    }
+
     /** A megszakitas nelkuli szakasz kezdete (UTC string vagy null). */
     public function runStart(): ?string
     {
