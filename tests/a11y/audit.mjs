@@ -1,4 +1,4 @@
-// Accessibility audit of every Késésfigyelő page with axe-core (WCAG 2.2 A/AA).
+// Accessibility audit of every Budapest Transit Delays page with axe-core (WCAG 2.2 A/AA).
 //
 //   BASE_URL=https://kesesfigyelo-laravel.armands.dev node audit.mjs baseline
 //   BASE_URL=http://localhost:8000 node audit.mjs after

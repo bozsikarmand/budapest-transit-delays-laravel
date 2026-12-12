@@ -23,7 +23,7 @@ class LocaleTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Késésfigyelő');
-        $response->assertDontSee('Budapest Transit Delay Monitor');
+        $response->assertDontSee('Budapest Transit Delays');
     }
 
     public function test_angolra_valtas_megmarad(): void
@@ -32,7 +32,7 @@ class LocaleTest extends TestCase
 
         $response = $this->get('/');
         $response->assertOk();
-        $response->assertSee('Budapest Transit Delay Monitor');
+        $response->assertSee('Budapest Transit Delays');
         $response->assertSee('lang="en"', escape: false);
         // a nyelvvalto gombok elerhetok angolul is
         $response->assertSee('/lang/hu', escape: false);
@@ -91,7 +91,7 @@ class LocaleTest extends TestCase
             ->get('/');
 
         $response->assertOk();
-        $response->assertSee('Budapest Transit Delay Monitor');
+        $response->assertSee('Budapest Transit Delays');
         $response->assertSee('lang="en"', escape: false);
     }
 
@@ -110,7 +110,7 @@ class LocaleTest extends TestCase
         $adat = DB::table('kfg_st_stop')->pluck('stop_name')
             ->merge(DB::table('kfg_rt_alert')->pluck('header_text'))
             ->filter()->all();
-        $tulajdonnevek = ['Késésfigyelő', 'FUTÁR'];
+        $tulajdonnevek = ['FUTÁR'];
 
         $this->get('/lang/en');
         foreach (['/', '/route', '/map', '/compare', '/calendar', '/analysis', '/data-quality', '/three-days', '/features'] as $url) {

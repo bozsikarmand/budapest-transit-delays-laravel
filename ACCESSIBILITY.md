@@ -2,7 +2,7 @@
 
 # Accessibility
 
-The aim of Késésfigyelő is that everyone can use it: with a keyboard, a screen reader, magnification, in the dark theme and with the reduced motion setting. The target level is **WCAG 2.2 AA**.
+The aim of Budapest Transit Delays is that everyone can use it: with a keyboard, a screen reader, magnification, in the dark theme and with the reduced motion setting. The target level is **WCAG 2.2 AA**.
 
 ## What we do for it
 

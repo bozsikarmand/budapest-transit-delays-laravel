@@ -1,6 +1,6 @@
 **English** · [Magyar](METHODOLOGY.hu.md)
 
-# Methodology – Késésfigyelő (Laravel edition)
+# Methodology – Budapest Transit Delays (Laravel edition)
 
 This document is a port of the MODSZERTAN.md of the APEX/Oracle version: the
 same metrics, the same decisions. Section 6 collects the differences (the

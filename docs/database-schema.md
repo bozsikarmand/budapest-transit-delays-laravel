@@ -1,6 +1,6 @@
 **English** · [Magyar](database-schema.hu.md)
 
-# Database schema (Késésfigyelő, Laravel)
+# Database schema (Budapest Transit Delays, Laravel)
 
 Raw and parsed data are kept **strictly in separate tables**: if parsing goes
 wrong, everything can be rebuilt from the raw data. Table and column names are
