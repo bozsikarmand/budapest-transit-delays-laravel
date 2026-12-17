@@ -8,7 +8,7 @@ GTFS-Realtime) valós idejű adatait, és megmutatja, mely vonalakon, mikor és 
 Ez a repó a
 [budapest-transit-delays-apex](https://github.com/bozsikarmand/budapest-transit-delays-apex)
 (Oracle APEX + PL/SQL) rendszer **Laravel-portja**: ugyanaz a gyűjtő-logika,
-ugyanazok a mutatók és képernyők, hordozható PHP-stacken. A módszertan és a
+ugyanazok a mutatók és képernyők, hordozható PHP-környezetben. A módszertan és a
 port során hozott javítások: [METHODOLOGY.hu.md](METHODOLOGY.hu.md).
 
 **Nyilvános példány:** https://kesesfigyelo-laravel.armands.dev (bejelentkezés
@@ -118,7 +118,7 @@ A legfontosabb döntések:
 
 Kódszerkezet: Artisan-parancsok az `app/Console/Commands`-ban, szolgáltatások
 az `app/Services/Kfg`-ben (letöltő, protobuf-dekóder, parser, statikus
-GTFS-betöltő, mutatóépítő, riport-lekérdezések, push), migrációk és seederek a
+GTFS-betöltő, mutatószámító, riport-lekérdezések, push), migrációk és seederek a
 `database/`-ban, Blade-nézetek a `resources/views`-ban.
 
 ## Követelmények

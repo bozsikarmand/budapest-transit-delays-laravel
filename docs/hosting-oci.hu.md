@@ -3,7 +3,7 @@
 # Hostolás OCI Always Free VM-en (PostgreSQL-s verzió)
 
 Lépésről lépésre runbook: ingyenes, 24/7-es hosztolás az OCI Always Free
-keretben (4 ARM OCPU + 24 GB RAM, örökre ingyen). A teljes stack egy VM-en
+keretben (4 ARM OCPU + 24 GB RAM, örökre ingyen). A teljes rendszer egy VM-en
 fut Docker Compose-zal: **Laravel app (web + ütemező + worker) + Postgres**.
 
 ## 1. VM létrehozása (OCI Konzol)

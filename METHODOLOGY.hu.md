@@ -163,13 +163,13 @@ megfigyelésszám áll):
   következménye is).
 
 ## 5. Az ismert korlátaim (őszintén)
-- **Menetrendi horgony két forrásból**: a késés forrása soronként
+- **Menetrend szerinti időpont két forrásból**: a késés forrása soronként
   `realcity_ext` vagy `static_gtfs`; amíg a statikus betöltés folyamatban van,
   egyes vonalaknál (pl. 4-6) a medián átmenetileg NULL lehet megfigyelésszám
   mellett is – ez indulási állapot, nem hiba.
 - **Az „8E 0 perc" jelenség**: a FUTÁR a hétvégén is küldhet dinamikusan
   hozzáadott járatokat olyan route_id-kra, amelyek menetrend szerint nem
-  közlekednek – ezekhez nincs menetrendi horgony, a késésük 0/NULL, az
+  közlekednek – ezekhez nincs menetrend szerinti időpont, a késésük 0/NULL, az
   obs-számuk viszont magas. A jelenség a BKK feed sajátossága.
 - A `TripUpdates.delay` **becslés**: a vonal elején (nagy `uncertainty`)
   kevésbé megbízható; ezért medián + P90, nem max.
@@ -218,6 +218,6 @@ megvalósítás ma – a mutatók definíciója továbbra is azonos.
    `substr()`-es helyet PHP-oldali feldolgozás váltotta (a timestamp/date
    SQLite-on string, PG-n natív típus), és a `serve --no-reload` kell, mert a
    Laravel dev-szerver a `.env` jelenlétekor kiszűri a környezeti változókat
-   (eltűnne a konténerből a `DB_CONNECTION=pgsql`). PG-s stack:
+   (eltűnne a konténerből a `DB_CONNECTION=pgsql`). PostgreSQL-es változat:
    `docker-compose.pg.yml` + `docs/hosting-oci.hu.md` (OCI Always Free VM,
    validálva).
