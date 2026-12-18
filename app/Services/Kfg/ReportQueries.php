@@ -768,27 +768,19 @@ class ReportQueries
 
         $result = [];
 
-        $vp = DB::table('kfg_rt_vehicle_position')
-            ->where('observed_at', '>=', $from)
-            ->select(['observed_at', 'vehicle_id'])->cursor();
         $vpGroups = [];
-        foreach ($vp as $r) {
-            $ora = Carbon::parse($r->observed_at, 'UTC')->setTimezone('Europe/Budapest')->format('Y-m-d H:00');
-            $vpGroups[$ora][$r->vehicle_id] = true;
+        foreach ($this->observationsByHour('kfg_rt_vehicle_position', 'vehicle_id', $from) as $r) {
+            $vpGroups[$r->ora][$r->azonosito] = true;
         }
         foreach ($vpGroups as $ora => $set) {
             $result[] = (object) ['ora' => $ora, 'tipus' => 'JARMU', 'darab' => count($set)];
         }
 
-        $tu = DB::table('kfg_rt_trip_update')
-            ->where('observed_at', '>=', $from)
-            ->select(['observed_at', 'trip_id'])->cursor();
         $tuGroups = [];
         $tuRows = [];
-        foreach ($tu as $r) {
-            $ora = Carbon::parse($r->observed_at, 'UTC')->setTimezone('Europe/Budapest')->format('Y-m-d H:00');
-            $tuGroups[$ora][$r->trip_id] = true;
-            $tuRows[$ora] = ($tuRows[$ora] ?? 0) + 1;
+        foreach ($this->observationsByHour('kfg_rt_trip_update', 'trip_id', $from) as $r) {
+            $tuGroups[$r->ora][$r->azonosito] = true;
+            $tuRows[$r->ora] = ($tuRows[$r->ora] ?? 0) + $r->darab;
         }
         foreach ($tuGroups as $ora => $set) {
             $result[] = (object) ['ora' => $ora, 'tipus' => 'JARAT', 'darab' => count($set)];
@@ -800,6 +792,28 @@ class ReportQueries
         usort($result, fn ($a, $b) => strcmp($b->ora, $a->ora) ?: strcmp($a->tipus, $b->tipus));
 
         return array_slice($result, 0, 100);
+    }
+
+    /**
+     * Sorok szama UTC-orankent es azonositonkent. Az adatbazis csoportosit: a ket
+     * napnyi nyers sor (tobb mint egymillio) beolvasasa 15 masodpercig tartott.
+     */
+    private function observationsByHour(string $table, string $idColumn, string $from): iterable
+    {
+        $oraUtc = 'substr(cast(observed_at as varchar(30)), 1, 13)';
+        $cimkek = []; // UTC-ora -> budapesti ora
+
+        $rows = DB::table($table)
+            ->where('observed_at', '>=', $from)
+            ->selectRaw("$oraUtc as ora_utc, $idColumn as azonosito, count(*) as darab")
+            ->groupByRaw("$oraUtc, $idColumn")
+            ->cursor();
+
+        foreach ($rows as $r) {
+            $r->ora = $cimkek[$r->ora_utc] ??= Carbon::parse($r->ora_utc.':00:00', 'UTC')
+                ->setTimezone('Europe/Budapest')->format('Y-m-d H:00');
+            yield $r;
+        }
     }
 
     /** Gyanus orak (keves sikeres lekerdezes; kfg_vw_quality_gaps portja). */

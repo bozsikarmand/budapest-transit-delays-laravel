@@ -6,6 +6,7 @@ use App\Services\Kfg\BkkFetcher;
 use App\Services\Kfg\FeedParser;
 use App\Services\Kfg\MetricsBuilder;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -105,6 +106,57 @@ class MetricsBuilderTest extends TestCase
         $obs = app(MetricsBuilder::class)->depDelayObservations($this->nap);
 
         $this->assertEqualsCanonicalizing([-300.0, 10800.0], array_column($obs, 'keses_mp'));
+    }
+
+    /** Minden budapesti ora pontosan egyszer szamit, oraatallitaskor is. */
+    #[TestWith(['2026-12-01', 24, 1])]
+    #[TestWith(['2026-10-25', 24, 2])]
+    #[TestWith(['2027-03-28', 23, 0])]
+    public function test_hourly_rows_cover_the_whole_local_day(string $nap, int $orak, int $ketorai): void
+    {
+        $start = Carbon::parse($nap, 'Europe/Budapest');
+        $end = $start->copy()->addDay();
+        for ($t = $start->copy()->subHour(); $t < $end->copy()->addHour(); $t = $t->copy()->addHour()) {
+            $ts = $t->getTimestamp() + 1800;
+            $observed = Carbon::createFromTimestampUTC($ts)->format('Y-m-d H:i:s');
+            $rawId = $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $ts, '');
+            DB::table('kfg_rt_trip_update')->insert([
+                'raw_id' => $rawId, 'entity_id' => 'e', 'trip_id' => 'T1', 'route_id' => 'R46',
+                'trip_start_date' => str_replace('-', '', $nap), 'observed_at' => $observed,
+            ]);
+            DB::table('kfg_rt_stop_time_update')->insert([
+                'raw_id' => $rawId, 'trip_id' => 'T1', 'stop_sequence' => 1, 'stop_id' => 'STOP1',
+                'departure_time' => $ts + 60, 'sched_departure_time' => $ts, 'observed_at' => $observed,
+            ]);
+        }
+
+        app(MetricsBuilder::class)->buildRouteHourly($nap, 0);
+        app(MetricsBuilder::class)->buildStopDay($nap, 0);
+
+        $perHour = DB::table('kfg_agg_route_hour')->where('nap', $nap)->pluck('obs_count', 'ora');
+        $this->assertCount($orak, $perHour);
+        $this->assertSame($ketorai, (int) ($perHour[2] ?? 0));
+        $this->assertSame((int) $start->diffInHours($end), (int) $perHour->sum());
+        $this->assertSame((int) $perHour->sum(), (int) DB::table('kfg_agg_stop_day')->where('nap', $nap)->value('obs_count'));
+    }
+
+    /** Ha az ujraepites megszakad, a korabbi oras sorok megmaradnak. */
+    public function test_a_failed_rebuild_keeps_the_previous_rows(): void
+    {
+        $this->feedWithDelays('T1', [60, 120]);
+        app(FeedParser::class)->parsePending();
+        app(MetricsBuilder::class)->buildRouteHourly($this->nap, 0);
+        $elotte = DB::table('kfg_agg_route_hour')->get()->toArray();
+        $this->assertNotEmpty($elotte);
+
+        DB::statement("create trigger hiba before insert on kfg_agg_route_hour begin select raise(abort, 'teszt'); end");
+        try {
+            app(MetricsBuilder::class)->buildRouteHourly($this->nap, 0);
+            $this->fail('Az ujraepitesnek hibaznia kellett volna.');
+        } catch (QueryException) {
+        }
+
+        $this->assertEquals($elotte, DB::table('kfg_agg_route_hour')->get()->toArray());
     }
 
     /** A szolgaltatasi nap kezdete del minusz 12 ora; oraatallitaskor ez nem ejfel. */

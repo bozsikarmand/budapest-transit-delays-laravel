@@ -170,10 +170,42 @@ class MetricsBuilder
     /** BP nap -> [nap kezdete, vege) UTC timestamp-stringek. */
     private static function dayWindowUtc(string $nap): array
     {
-        $start = Carbon::parse($nap.' 00:00:00', 'Europe/Budapest')->utc();
-        $end = $start->copy()->addDay();
+        $start = Carbon::parse($nap.' 00:00:00', 'Europe/Budapest');
+        $end = $start->copy()->addDay(); // budapesti ejfel: oraatallitaskor 23/25 ora
 
-        return [$start->format('Y-m-d H:i:s'), $end->format('Y-m-d H:i:s')];
+        return [$start->utc()->format('Y-m-d H:i:s'), $end->utc()->format('Y-m-d H:i:s')];
+    }
+
+    /**
+     * BP nap egy oraja -> [kezdete, vege) UTC timestamp-stringek. Az oszi
+     * oraatallitas ismetlodo oraja 2 ora hosszu, a tavaszi kimarado ora ures.
+     */
+    private static function hourWindowUtc(string $nap, int $ora): array
+    {
+        $at = static fn (int $h) => Carbon::parse($nap, 'Europe/Budapest')
+            ->addDays(intdiv($h, 24))->setTime($h % 24, 0)->utc()->format('Y-m-d H:i:s');
+
+        return [$at($ora), $at($ora + 1)];
+    }
+
+    /**
+     * Megfigyelesek oras csoportositasban: kulcs -> kesesek (mp). Orankent
+     * olvasunk, mert egy teljes nap (~3 millio sor) nem fer a memoriaba.
+     *
+     * @param  callable(array): ?string  $key
+     * @return array<string, float[]>
+     */
+    private function delaysByKey(string $nap, int $ora, callable $key): array
+    {
+        $groups = [];
+        foreach ($this->readDepDelays(...self::hourWindowUtc($nap, $ora)) as $o) {
+            $k = $key($o);
+            if ($k !== null) {
+                $groups[$k][] = $o['keses_mp'];
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -186,16 +218,21 @@ class MetricsBuilder
      *
      * @return array<int, array{route_id:string, ora:int, keses_mp:float, trip_id:string, stop_id:?string}>
      */
-    public function depDelayObservations(string $nap, int $fromHour = 0): array
+    public function depDelayObservations(string $nap): array
     {
-        [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
+        return iterator_to_array($this->readDepDelays(...self::dayWindowUtc($nap)), false);
+    }
+
+    /** A [from, to) UTC-ablak megfigyelesei, soronkent. */
+    private function readDepDelays(string $from, string $to): \Generator
+    {
         $chosen = self::chosenRouteIds();
         if ($chosen === []) {
-            return [];
+            return;
         }
 
+        $oraCache = []; // observed_at -> budapesti ora
         $dayStartCache = []; // trip_start_date (YYYYMMDD) -> a szolgaltatasi nap kezdete, epoch (UTC)
-        $result = [];
 
         $rows = DB::table('kfg_rt_stop_time_update as s')
             ->join('kfg_rt_trip_update as t', function ($j) {
@@ -211,8 +248,8 @@ class MetricsBuilder
                 $q->whereNull('s.schedule_relationship')->orWhere('s.schedule_relationship', 0);
             })
             ->whereIn('t.route_id', $chosen)
-            ->where('s.observed_at', '>=', $dayStart)
-            ->where('s.observed_at', '<', $dayEnd)
+            ->where('s.observed_at', '>=', $from)
+            ->where('s.observed_at', '<', $to)
             ->select([
                 's.trip_id', 't.route_id', 's.stop_id', 't.trip_start_date',
                 's.departure_time', 's.sched_departure_time', 'st2.departure_secs',
@@ -248,22 +285,18 @@ class MetricsBuilder
                 continue;
             }
 
-            $bp = Carbon::parse($r->observed_at, 'UTC')->setTimezone('Europe/Budapest');
-            $ora = (int) $bp->format('H');
-            if ($ora < $fromHour) {
-                continue;
-            }
+            // egy feed sorai azonos observed_at-et viselnek
+            $oraCache[$r->observed_at] ??= (int) Carbon::parse($r->observed_at, 'UTC')
+                ->setTimezone('Europe/Budapest')->format('H');
 
-            $result[] = [
+            yield [
                 'route_id' => $r->route_id,
-                'ora' => $ora,
+                'ora' => $oraCache[$r->observed_at],
                 'keses_mp' => $keses,
                 'trip_id' => $r->trip_id,
                 'stop_id' => $r->stop_id,
             ];
         }
-
-        return $result;
     }
 
     // ------------------------------------------------------------------
@@ -274,72 +307,67 @@ class MetricsBuilder
         $nap ??= self::todayBp();
         $fromHour ??= $this->coveredFromHour($nap);
 
-        DB::table('kfg_agg_route_hour')
-            ->where('nap', $nap)
-            ->where('ora', '>=', $fromHour)
-            ->delete();
-
-        $obs = $this->depDelayObservations($nap, $fromHour);
-
-        // tu_count: kulonbozo TU trip_id-k vonalankent + orankent (BP)
-        $tuCounts = $this->tuCountsByHour($nap, $fromHour);
-
-        $groups = [];
-        foreach ($obs as $o) {
-            $key = $o['route_id'].'|'.$o['ora'];
-            $groups[$key][] = $o['keses_mp'];
+        for ($ora = $fromHour; $ora < 24; $ora++) {
+            $this->buildRouteHour($nap, $ora);
         }
+    }
+
+    private function buildRouteHour(string $nap, int $ora): void
+    {
+        // tu_count: kulonbozo TU trip_id-k vonalankent
+        $tuCounts = $this->tuCounts($nap, $ora);
 
         $rows = [];
-        foreach ($groups as $key => $kesesek) {
-            [$routeId, $ora] = explode('|', $key);
-            $n = count($kesesek);
-            $gt5 = 0;
-            foreach ($kesesek as $k) {
-                if ($k > self::GT5_THRESHOLD_S) {
-                    $gt5++;
-                }
-            }
+        foreach ($this->delaysByKey($nap, $ora, fn ($o) => $o['route_id']) as $routeId => $kesesek) {
+            $s = self::delayStats($kesesek);
             $rows[] = [
-                'route_id' => $routeId,
+                'route_id' => (string) $routeId,
                 'nap' => $nap,
-                'ora' => (int) $ora,
-                'obs_count' => $n,
-                'tu_count' => $tuCounts[$routeId][$ora] ?? 0,
-                'median_dep_delay' => round(self::percentile($kesesek, 0.5), 1),
-                'p90_dep_delay' => round(self::percentile($kesesek, 0.9), 1),
-                'avg_dep_delay' => round(array_sum($kesesek) / $n, 1),
-                'pct_dep_gt5' => round($gt5 / $n * 100, 1),
+                'ora' => $ora,
+                'obs_count' => $s['n'],
+                'tu_count' => $tuCounts[$routeId] ?? 0,
+                'median_dep_delay' => $s['median'],
+                'p90_dep_delay' => $s['p90'],
+                'avg_dep_delay' => $s['avg'],
+                'pct_dep_gt5' => $s['pct_gt5'],
             ];
         }
 
-        DB::table('kfg_agg_route_hour')->upsert($rows, ['route_id', 'nap', 'ora']);
+        // Torles es beszuras egyutt: egy felbeszakadt futas nem hagyhat lyukat
+        DB::transaction(function () use ($nap, $ora, $rows) {
+            DB::table('kfg_agg_route_hour')->where('nap', $nap)->where('ora', $ora)->delete();
+            DB::table('kfg_agg_route_hour')->insert($rows);
+        });
     }
 
-    /** TU sorokbol: kulonbozo jaratok szama vonalankent + BP-orankent. */
-    private function tuCountsByHour(string $nap, int $fromHour): array
+    /** @param  float[]  $kesesek */
+    private static function delayStats(array $kesesek): array
     {
-        [$dayStart, $dayEnd] = self::dayWindowUtc($nap);
-        $chosen = self::chosenRouteIds();
+        $n = count($kesesek);
+        $gt5 = count(array_filter($kesesek, fn ($k) => $k > self::GT5_THRESHOLD_S));
 
-        $result = [];
-        $rows = DB::table('kfg_rt_trip_update')
-            ->whereIn('route_id', $chosen)
-            ->where('observed_at', '>=', $dayStart)
-            ->where('observed_at', '<', $dayEnd)
-            ->select(['route_id', 'trip_id', 'observed_at'])
-            ->cursor();
+        return [
+            'n' => $n,
+            'median' => round(self::percentile($kesesek, 0.5), 1),
+            'p90' => round(self::percentile($kesesek, 0.9), 1),
+            'avg' => round(array_sum($kesesek) / $n, 1),
+            'pct_gt5' => round($gt5 / $n * 100, 1),
+        ];
+    }
 
-        foreach ($rows as $r) {
-            $ora = (int) Carbon::parse($r->observed_at, 'UTC')->setTimezone('Europe/Budapest')->format('H');
-            if ($ora < $fromHour) {
-                continue;
-            }
-            $result[$r->route_id][$ora][$r->trip_id] = true;
-        }
+    /** TU sorokbol: kulonbozo jaratok szama vonalankent a nap egy orajaban. */
+    private function tuCounts(string $nap, int $ora): array
+    {
+        [$from, $to] = self::hourWindowUtc($nap, $ora);
 
-        // halmazok -> darabszamok
-        return array_map(fn ($byHour) => array_map('count', $byHour), $result);
+        return DB::table('kfg_rt_trip_update')
+            ->whereIn('route_id', self::chosenRouteIds())
+            ->where('observed_at', '>=', $from)
+            ->where('observed_at', '<', $to)
+            ->groupBy('route_id')
+            ->selectRaw('route_id, count(distinct trip_id) as n')
+            ->pluck('n', 'route_id')
+            ->all();
     }
 
     // ------------------------------------------------------------------
@@ -601,51 +629,11 @@ class MetricsBuilder
         $nap ??= self::todayBp();
         $fromHour ??= $this->coveredFromHour($nap);
 
-        DB::table('kfg_agg_stop_hour')
-            ->where('nap', $nap)
-            ->where('ora', '>=', $fromHour)
-            ->delete();
-
-        $obs = $this->depDelayObservations($nap, $fromHour);
-
-        $groups = [];
-        foreach ($obs as $o) {
-            if ($o['stop_id'] === null) {
-                continue;
-            }
-            $groups[$o['route_id'].'|'.$o['ora'].'|'.$o['stop_id']][] = $o['keses_mp'];
-        }
-
-        $rows = [];
-        foreach ($groups as $key => $kesesek) {
-            [$routeId, $ora, $stopId] = explode('|', $key);
-            $n = count($kesesek);
-            $gt5 = 0;
-            foreach ($kesesek as $k) {
-                if ($k > self::GT5_THRESHOLD_S) {
-                    $gt5++;
-                }
-            }
-            $rows[] = [
-                'route_id' => $routeId,
-                'nap' => $nap,
-                'ora' => (int) $ora,
-                'stop_id' => $stopId,
-                'obs_count' => $n,
-                'avg_keses_s' => round(array_sum($kesesek) / $n, 1),
-                'median_keses_s' => round(self::percentile($kesesek, 0.5), 1),
-                'p90_keses_s' => round(self::percentile($kesesek, 0.9), 1),
-                'pct_gt5' => round($gt5 / $n * 100, 1),
-            ];
-        }
-
-        foreach (array_chunk($rows, 200) as $chunk) {
-            DB::table('kfg_agg_stop_hour')->upsert($chunk, ['route_id', 'nap', 'ora', 'stop_id']);
+        for ($ora = $fromHour; $ora < 24; $ora++) {
+            $this->buildStopHour($nap, $ora);
         }
 
         // Napi szint az oras stagingbol (a route_day-hez hasonloan: oras medianok medianja)
-        DB::table('kfg_agg_stop_day')->where('nap', $nap)->delete();
-
         $hourly = DB::table('kfg_agg_stop_hour')->where('nap', $nap)
             ->select(['route_id', 'stop_id', 'obs_count', 'avg_keses_s', 'median_keses_s', 'p90_keses_s', 'pct_gt5'])
             ->get()
@@ -670,9 +658,43 @@ class MetricsBuilder
             ];
         }
 
-        foreach (array_chunk($dayRows, 200) as $chunk) {
-            DB::table('kfg_agg_stop_day')->insertOrIgnore($chunk);
+        DB::transaction(function () use ($nap, $dayRows) {
+            DB::table('kfg_agg_stop_day')->where('nap', $nap)->delete();
+            foreach (array_chunk($dayRows, 200) as $chunk) {
+                DB::table('kfg_agg_stop_day')->insertOrIgnore($chunk);
+            }
+        });
+    }
+
+    private function buildStopHour(string $nap, int $ora): void
+    {
+        $groups = $this->delaysByKey($nap, $ora, fn ($o) => $o['stop_id'] === null
+            ? null
+            : $o['route_id'].'|'.$o['stop_id']);
+
+        $rows = [];
+        foreach ($groups as $key => $kesesek) {
+            [$routeId, $stopId] = explode('|', $key);
+            $s = self::delayStats($kesesek);
+            $rows[] = [
+                'route_id' => $routeId,
+                'nap' => $nap,
+                'ora' => $ora,
+                'stop_id' => $stopId,
+                'obs_count' => $s['n'],
+                'avg_keses_s' => $s['avg'],
+                'median_keses_s' => $s['median'],
+                'p90_keses_s' => $s['p90'],
+                'pct_gt5' => $s['pct_gt5'],
+            ];
         }
+
+        DB::transaction(function () use ($nap, $ora, $rows) {
+            DB::table('kfg_agg_stop_hour')->where('nap', $nap)->where('ora', $ora)->delete();
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table('kfg_agg_stop_hour')->insert($chunk);
+            }
+        });
     }
 
     // ------------------------------------------------------------------
