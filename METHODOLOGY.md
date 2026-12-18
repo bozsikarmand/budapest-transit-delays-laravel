@@ -34,6 +34,12 @@ Three properties hidden in the data, which had to be noticed in the raw feed:
    the static `stop_times` where the realcity extension does not send it
    (e.g. not at all for the 4-6).
 
+**Static times and the accepted range:** a static departure time counts from the
+start of the GTFS service day, which is noon minus 12 hours in Budapest time.
+This differs from midnight by one hour on the two clock-change days. Delays
+outside −5 minutes to +3 hours are treated as bad data and left out of every
+delay metric.
+
 The `VehiclePositions` timestamp is the time of the **on-board GPS state**:
 it is closer to the actual event.
 

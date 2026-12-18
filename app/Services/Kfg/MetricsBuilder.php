@@ -38,6 +38,11 @@ class MetricsBuilder
     /** Riasztas: az orai >5 perc arany +20 szazalekponttal rosszabb a napi atlagnal */
     public const ALERT_PCT_DELTA = 20.0;
 
+    /** -5 perc es +3 ora kozott fogadunk el kesest; azon kivul hibas adat */
+    public const MIN_DELAY_S = -300;
+
+    public const MAX_DELAY_S = 3 * 3600;
+
     public function __construct(
         private NtfyNotifier $notify,
         private WebPushService $webPush,
@@ -189,7 +194,7 @@ class MetricsBuilder
             return [];
         }
 
-        $midnightCache = []; // trip_start_date (YYYYMMDD) -> szolgaltatasi nap 0:00 epoch (UTC)
+        $dayStartCache = []; // trip_start_date (YYYYMMDD) -> a szolgaltatasi nap kezdete, epoch (UTC)
         $result = [];
 
         $rows = DB::table('kfg_rt_stop_time_update as s')
@@ -219,21 +224,27 @@ class MetricsBuilder
         foreach ($rows as $r) {
             $menetrendi = $r->sched_departure_time;
             if ($menetrendi === null && $r->departure_secs !== null && $r->trip_start_date !== null) {
-                if (! array_key_exists($r->trip_start_date, $midnightCache)) {
+                if (! array_key_exists($r->trip_start_date, $dayStartCache)) {
                     try {
-                        $midnightCache[$r->trip_start_date] = Carbon::createFromFormat(
+                        // GTFS: del minusz 12 ora; oraatallitaskor ez nem ejfel
+                        $dayStartCache[$r->trip_start_date] = Carbon::createFromFormat(
                             'Ymd', $r->trip_start_date, 'Europe/Budapest'
-                        )->startOfDay()->getTimestamp();
+                        )->setTime(12, 0)->getTimestamp() - 12 * 3600;
                     } catch (\Throwable) {
-                        $midnightCache[$r->trip_start_date] = null;
+                        $dayStartCache[$r->trip_start_date] = null;
                     }
                 }
-                $midnight = $midnightCache[$r->trip_start_date];
-                if ($midnight !== null) {
-                    $menetrendi = $midnight + $r->departure_secs;
+                $serviceDayStart = $dayStartCache[$r->trip_start_date];
+                if ($serviceDayStart !== null) {
+                    $menetrendi = $serviceDayStart + $r->departure_secs;
                 }
             }
             if ($menetrendi === null) {
+                continue;
+            }
+
+            $keses = (float) $r->departure_time - (float) $menetrendi;
+            if ($keses < self::MIN_DELAY_S || $keses > self::MAX_DELAY_S) {
                 continue;
             }
 
@@ -246,7 +257,7 @@ class MetricsBuilder
             $result[] = [
                 'route_id' => $r->route_id,
                 'ora' => $ora,
-                'keses_mp' => (float) $r->departure_time - (float) $menetrendi,
+                'keses_mp' => $keses,
                 'trip_id' => $r->trip_id,
                 'stop_id' => $r->stop_id,
             ];

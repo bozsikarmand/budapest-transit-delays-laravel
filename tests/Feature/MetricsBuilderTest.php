@@ -8,6 +8,7 @@ use App\Services\Kfg\MetricsBuilder;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Pb;
 use Tests\TestCase;
 
@@ -86,6 +87,50 @@ class MetricsBuilderTest extends TestCase
         $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $ts, Pb::feed($ts, [
             Pb::tripUpdate('e-'.$tripId.'-'.$ts, [$tripId, null, 0, date('Ymd', $ts)], $stus, $ts, 'VEH-'.$tripId),
         ]));
+    }
+
+    public function test_delays_outside_the_window_are_dropped(): void
+    {
+        // -5 perc es +3 ora kozott fogadunk el kesest; azon kivul hibas adat
+        $est = $this->feedTs + 300; // a parser csak a kozeli becsleseket tartja meg
+        $stus = [];
+        foreach ([-300, 10800, -301, 10801, 73750] as $i => $delayS) {
+            $stus[] = Pb::stopTimeUpdate($i + 1, 'STOP'.($i + 1), null, $est, $est - $delayS);
+        }
+        $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $this->feedTs, Pb::feed($this->feedTs, [
+            Pb::tripUpdate('e', ['T1', null, 0, date('Ymd', $this->feedTs)], $stus, $this->feedTs, 'VEH'),
+        ]));
+        app(FeedParser::class)->parsePending();
+
+        $obs = app(MetricsBuilder::class)->depDelayObservations($this->nap);
+
+        $this->assertEqualsCanonicalizing([-300.0, 10800.0], array_column($obs, 'keses_mp'));
+    }
+
+    /** A szolgaltatasi nap kezdete del minusz 12 ora; oraatallitaskor ez nem ejfel. */
+    #[TestWith(['20261201', '2026-12-01 07:00:00'])]
+    #[TestWith(['20261025', '2026-10-25 07:00:00'])]
+    #[TestWith(['20270328', '2027-03-28 06:00:00'])]
+    public function test_static_departure_on_clock_change_days(string $startDate, string $utc): void
+    {
+        $sched = Carbon::parse($utc, 'UTC')->getTimestamp(); // 08:00 budapesti ido
+        $rawId = $this->insertRaw(BkkFetcher::FEED_TRIP_UPDATES, $sched, '');
+        $observed = Carbon::createFromTimestampUTC($sched)->format('Y-m-d H:i:s');
+        DB::table('kfg_trip_map')->insert([
+            'rt_trip_id' => 'T1', 'route_id' => 'R46', 'static_trip_id' => 'T1', 'mapped_at' => $observed,
+        ]);
+        DB::table('kfg_rt_trip_update')->insert([
+            'raw_id' => $rawId, 'entity_id' => 'e', 'trip_id' => 'T1', 'route_id' => 'R46',
+            'trip_start_date' => $startDate, 'observed_at' => $observed,
+        ]);
+        DB::table('kfg_rt_stop_time_update')->insert([
+            'raw_id' => $rawId, 'trip_id' => 'T1', 'stop_sequence' => 1, 'stop_id' => 'STOP1',
+            'departure_time' => $sched + 60, 'observed_at' => $observed,
+        ]);
+
+        $obs = app(MetricsBuilder::class)->depDelayObservations(substr($utc, 0, 10));
+
+        $this->assertSame([60.0], array_column($obs, 'keses_mp'));
     }
 
     public function test_median_p90_pct_gt5(): void
