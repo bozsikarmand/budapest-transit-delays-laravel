@@ -21,6 +21,10 @@ Laravel-port a v2, a
 [budapest-transit-delays-v3](https://github.com/bozsikarmand/budapest-transit-delays-v3)
 a v3. Az itt talált javítások az APEX-változatba is visszakerültek.
 
+Készült egy ASP.NET Core-port is C#-ban (Blazor, PostgreSQL):
+[budapest-transit-delays-aspnet](https://github.com/bozsikarmand/budapest-transit-delays-aspnet).
+Egyelőre helyben, Dockerben fut, nyilvános példánya nincs.
+
 ## Funkciók
 
 Kilenc oldal és egy AI-asszisztens:
